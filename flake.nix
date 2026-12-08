@@ -50,6 +50,20 @@
             pkgs.lib.getExe self.packages.${pkgs.stdenv.hostPlatform.system}.catalog
           } ${./specs} > $out/catalog.json
           cp ${./catalog.schema.json} $out/catalog.schema.json
+          # GitHub Pages does not list directories, so each directory gets an index.
+          for dir in $out $out/specs; do
+            {
+              echo '<!doctype html><meta charset="utf-8"><title>usage store</title>'
+              echo "<h1>usage store: ''${dir#$out}/</h1><ul>"
+              for path in "$dir"/*; do
+                file=$(basename "$path")
+                [ "$file" = index.html ] && continue
+                [ -d "$path" ] && file="$file/"
+                echo "<li><a href=\"$file\">$file</a></li>"
+              done
+              echo '</ul><p><a href="https://github.com/KiaraGrouwstra/usage-store">Source</a></p>'
+            } > "$dir/index.html"
+          done
         '';
       });
 
