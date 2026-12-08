@@ -1,0 +1,72 @@
+// Made by `usage-spec clap typos typos crates/typos-cli/src/bin/typos-cli/main.rs 'let result = run();' '<args::Args as clap::CommandFactory>::command()' 'cd crates/typos-cli && export CARGO_TARGET_DIR=$PWD/target'` from nixpkgs#typos 1.52.2.
+name typos-cli
+bin typos
+version "1.52.2"
+about "Source Code Spelling Correction"
+usage "Usage: typos-cli [OPTIONS] [PATH]..."
+flag --file-list help="Read the list of newline separated paths from file or stdin (if `-`)" {
+    arg <FILE_LIST>
+}
+flag "-j --threads" help="The approximate number of threads to use" default="0" {
+    arg <THREADS>
+}
+flag --sort help="Sort results"
+flag --force-exclude help="Respect excluded files even for paths passed explicitly"
+flag "-c --config" help="Custom config file" {
+    arg <CUSTOM_CONFIG>
+}
+flag --isolated help="Ignore implicit configuration files"
+flag --exclude help="Ignore files & directories matching the glob" var=#true {
+    arg <GLOB>
+}
+flag --hidden help="Search hidden files and directories"
+flag --no-hidden hide=#true
+flag --no-ignore help="Don't respect ignore files"
+flag --ignore hide=#true
+flag --no-ignore-dot help="Don't respect .ignore files"
+flag --ignore-dot hide=#true
+flag --no-ignore-global help="Don't respect global ignore files"
+flag --ignore-global hide=#true
+flag --no-ignore-parent help="Don't respect ignore files in parent directories"
+flag --ignore-parent hide=#true
+flag --no-ignore-vcs help="Don't respect ignore files in vcs directories"
+flag --ignore-vcs hide=#true
+flag --binary help="Search binary files"
+flag --no-binary hide=#true
+flag --no-check-filenames help="Skip verifying spelling in file names"
+flag --check-filenames hide=#true
+flag --no-check-files help="Skip verifying spelling in files"
+flag --check-files hide=#true
+flag --unicode hide=#true
+flag --no-unicode help="Only allow ASCII characters in identifiers"
+flag --locale help="Language locale to suggest corrections for" {
+    arg <LOCALE> {
+        choices en en-us en-gb en-ca en-au
+    }
+}
+flag --diff help="Print a diff of what would change"
+flag "-w --write-changes" help="Write fixes out"
+flag --files help="Debug: Print each file that would be spellchecked"
+flag --file-types help="Debug: Print each file's type"
+flag --highlight-identifiers help="Debug: Print back out files, stylizing identifiers that would be spellchecked"
+flag --identifiers help="Debug: Print each identifier that would be spellchecked"
+flag --highlight-words help="Debug: Print back out files, stylizing words that would be spellchecked"
+flag --words help="Debug: Print each word that would be spellchecked"
+flag --dump-config help="Write the current configuration to file with `-` for stdout" {
+    arg <DUMP_CONFIG>
+}
+flag --type-list help="Show all supported file types"
+flag --format help="Render style for messages" default=long {
+    arg <FORMAT> {
+        choices silent brief long json sarif
+    }
+}
+flag --color help="Controls when to use color" global=#true default=auto {
+    arg <WHEN> {
+        choices auto always never
+    }
+}
+flag "-v --verbose" help="Increase logging verbosity" var=#true global=#true count=#true
+flag "-q --quiet" help="Decrease logging verbosity" var=#true global=#true count=#true
+arg "[PATH]…" help="Paths to check (`-` to check stdin)" required=#false var=#true default=.
+

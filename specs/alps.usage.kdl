@@ -1,0 +1,5 @@
+// Made by `usage-spec flag github:ngi-nix/forge#pkgs.alps alps cmd/alps/main.go 'flag.Parse()' flag.CommandLine ''` from github:ngi-nix/forge#pkgs.alps 1.
+version "1"
+bin "alps"
+flag "--config <string>" help="path to TOML configuration file"
+flag "--version" help="print version information and exit"

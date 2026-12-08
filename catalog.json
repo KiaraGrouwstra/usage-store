@@ -1,0 +1,326 @@
+{
+  "$schema": "https://kiaragrouwstra.github.io/usage-store/catalog.schema.json",
+  "version": 1,
+  "specs": [
+    {
+      "name": "alps",
+      "bin": "alps",
+      "about": null,
+      "version": "1",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/alps.usage.kdl",
+      "source": "Made by `usage-spec flag github:ngi-nix/forge#pkgs.alps alps cmd/alps/main.go 'flag.Parse()' flag.CommandLine ''` from github:ngi-nix/forge#pkgs.alps 1."
+    },
+    {
+      "name": "bat",
+      "bin": "bat",
+      "about": "A cat(1) clone with wings.",
+      "version": "0.27.0",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/bat.usage.kdl",
+      "source": "Made by `usage-spec clap bat bat src/bin/bat/main.rs 'let result = run();' 'clap_app::build_app(true)'` from nixpkgs#bat 0.27.0."
+    },
+    {
+      "name": "beacondb",
+      "bin": "beacondb",
+      "about": "Command line interface parser",
+      "version": "0.2.0",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/beacondb.usage.kdl",
+      "source": "Made by `usage-spec clap github:ngi-nix/forge#pkgs.beacondb beacondb src/main.rs 'let cli = Cli::parse();' '<Cli as clap::CommandFactory>::command()'` from github:ngi-nix/forge#pkgs.beacondb 0.2.0."
+    },
+    {
+      "name": "btm",
+      "bin": "btm",
+      "about": "A customizable cross-platform graphical process/system monitor for the terminal. Supports Linux, macOS, and Windows.",
+      "version": "0.15.0",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/btm.usage.kdl",
+      "source": "Made by `usage-spec clap bottom btm src/options/args.rs '    BottomArgs::parse()' '<BottomArgs as clap::CommandFactory>::command()' 'cargo add --build clap_usage && cargo add --build clap --features env'` from nixpkgs#bottom 0.15.0."
+    },
+    {
+      "name": "cobra-cli",
+      "bin": "cobra-cli",
+      "about": "A generator for Cobra based Applications",
+      "version": "1.3.0",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/cobra-cli.usage.kdl",
+      "source": "Made by `usage-spec cobra cobra-cli cobra-cli cmd rootCmd 'export GOPROXY=https://proxy.golang.org GOFLAGS=-mod=mod;'` from nixpkgs#cobra-cli 1.3.0."
+    },
+    {
+      "name": "difft",
+      "bin": "difft",
+      "about": "A structural diff that understands syntax.",
+      "version": "0.72.0",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/difft.usage.kdl",
+      "source": "Made by `usage-spec clap difftastic difft src/options.rs 'let matches = app().get_matches();' 'app()'` from nixpkgs#difftastic 0.72.0."
+    },
+    {
+      "name": "dive",
+      "bin": "dive",
+      "about": "Docker Image Visualizer & Explorer",
+      "version": "0.13.1",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/dive.usage.kdl",
+      "source": "Made by `usage-spec cobra dive dive cmd rootCmd 'export GOPROXY=https://proxy.golang.org GOFLAGS=-mod=mod;'` from nixpkgs#dive 0.13.1."
+    },
+    {
+      "name": "dufs",
+      "bin": "dufs",
+      "about": "Dufs is a distinctive utility file server - https://github.com/sigoden/dufs",
+      "version": "0.47.0",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/dufs.usage.kdl",
+      "source": "Made by `usage-spec clap dufs dufs src/main.rs 'let cmd = build_cli();' 'build_cli()'` from nixpkgs#dufs 0.47.0."
+    },
+    {
+      "name": "dutagent",
+      "bin": "dutagent",
+      "about": null,
+      "version": "1.0.0-beta.2-unstable-2026-11-24",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/dutagent.usage.kdl",
+      "source": "Made by `usage-spec flag github:ngi-nix/forge#pkgs.dutctl dutagent cmds/dutagent/dutagent.go 'fs.Parse(args[1:])' fs ''` from github:ngi-nix/forge#pkgs.dutctl 1.0.0-beta.2-unstable-2026-11-24."
+    },
+    {
+      "name": "fd",
+      "bin": "fd",
+      "about": "A program to find entries in your filesystem with regex and glob based matching. By default, fd respects gitignore rules, ignores hidden directories, and uses smart case.",
+      "version": "10.5.2",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/fd.usage.kdl",
+      "source": "Made by `usage-spec clap fd fd src/main.rs 'let result = run();' '<Opts as clap::CommandFactory>::command()'` from nixpkgs#fd 10.5.2."
+    },
+    {
+      "name": "fnox",
+      "bin": "fnox",
+      "about": "Load secrets from encrypted files, password managers, and cloud secret stores",
+      "version": "1.42.1",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/fnox.usage.kdl",
+      "source": "Made by `usage-spec native fnox fnox usage` from nixpkgs#fnox 1.42.1."
+    },
+    {
+      "name": "garage",
+      "bin": "garage",
+      "about": "Structure for secret values or paths that are passed as CLI arguments or environment variables, instead of in the config file",
+      "version": "2.6.0",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/garage.usage.kdl",
+      "source": "Made by `usage-spec structopt github:ngi-nix/forge#pkgs.garage garage src/garage/main.rs 'let opt = Opt::from_clap(' 'Opt::clap()'` from github:ngi-nix/forge#pkgs.garage 2.6.0."
+    },
+    {
+      "name": "git-cliff",
+      "bin": "git-cliff",
+      "about": "A highly customizable changelog generator ⛰️",
+      "version": "2.14.2",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/git-cliff.usage.kdl",
+      "source": "Made by `usage-spec clap git-cliff git-cliff git-cliff/src/main.rs 'let args = Opt::parse();' '<Opt as clap::CommandFactory>::command()' 'cd git-cliff && export CARGO_TARGET_DIR=$PWD/target'` from nixpkgs#git-cliff 2.14.2."
+    },
+    {
+      "name": "gitleaks",
+      "bin": "gitleaks",
+      "about": "Gitleaks scans code, past or present, for secrets",
+      "version": "version is set by build process",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/gitleaks.usage.kdl",
+      "source": "Made by `usage-spec cobra gitleaks gitleaks cmd rootCmd 'export GOPROXY=https://proxy.golang.org GOFLAGS=-mod=mod;'` from nixpkgs#gitleaks 8.30.1."
+    },
+    {
+      "name": "goupile",
+      "bin": "goupile",
+      "about": "Design tool for secure forms",
+      "version": "3.12.10",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/goupile.usage.kdl",
+      "source": "The command line of the Goupile service. The source of the"
+    },
+    {
+      "name": "grype",
+      "bin": "grype",
+      "about": "A vulnerability scanner for container images, filesystems, and SBOMs",
+      "version": "[not provided]",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/grype.usage.kdl",
+      "source": "Made by `usage-spec cobra grype grype cmd/grype 'usageRoot()' 'export GOPROXY=https://proxy.golang.org GOFLAGS=-mod=mod; printf \"%s\\n\" \"package main\" \"import (\\\"github.com/anchore/clio\\\"; \\\"github.com/anchore/grype/cmd/grype/cli\\\"; \\\"github.com/spf13/cobra\\\")\" \"func usageRoot() *cobra.Command { return cli.Command(clio.Identification{Name: applicationName, Version: version}) }\" >cmd/grype/zz_root.go; cd cmd/grype'` from nixpkgs#grype 0.122.1."
+    },
+    {
+      "name": "helm",
+      "bin": "helm",
+      "about": "The Helm package manager for Kubernetes.",
+      "version": "4.3.2",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/helm.usage.kdl",
+      "source": "Made by `usage-spec cobra kubernetes-helm helm pkg/cmd 'usageRoot()' 'export GOFLAGS=-mod=mod; printf \"%s\\n\" \"package cmd\" \"import (\\\"os\\\"; \\\"github.com/spf13/cobra\\\")\" \"func usageRoot() *cobra.Command { c, err := NewRootCmd(os.Stdout, nil, SetupLogging); if err != nil { panic(err) }; return c }\" >pkg/cmd/zz_root.go; cd cmd/helm'` from nixpkgs#kubernetes-helm 4.3.2."
+    },
+    {
+      "name": "hister",
+      "bin": "hister",
+      "about": "Your own search engine",
+      "version": "v0.21.0",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/hister.usage.kdl",
+      "source": "Made by `usage-spec cobra github:ngi-nix/forge#pkgs.hister hister cmd rootCmd 'mkdir -p server/static/app && touch server/static/app/index.html'` from github:ngi-nix/forge#pkgs.hister 0.21.0."
+    },
+    {
+      "name": "hk",
+      "bin": "hk",
+      "about": null,
+      "version": "2.14.0",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/hk.usage.kdl",
+      "source": "Made by `usage-spec native hk hk usage` from nixpkgs#hk 2.14.0."
+    },
+    {
+      "name": "hyperfine",
+      "bin": "hyperfine",
+      "about": "A command-line benchmarking tool.",
+      "version": "2.0.0",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/hyperfine.usage.kdl",
+      "source": "Made by `usage-spec clap hyperfine hyperfine src/cli.rs 'let command = build_command();' 'build_command()' 'cargo add --build clap_usage && cargo add --build clap --features env'` from nixpkgs#hyperfine 2.0.0."
+    },
+    {
+      "name": "just",
+      "bin": "just",
+      "about": "🤖 Just a command runner - https://github.com/casey/just",
+      "version": "1.59.0",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/just.usage.kdl",
+      "source": "Made by `usage-spec clap just just src/main.rs 'if env::var_os(\"JUST_COMPLETE\")' '<just::Arguments as clap::CommandFactory>::command()'` from nixpkgs#just 1.59.0."
+    },
+    {
+      "name": "krill",
+      "bin": "krill",
+      "about": "Resource Public Key Infrastructure (RPKI) daemon",
+      "version": "0.16.2",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/krill.usage.kdl",
+      "source": "Made by `usage-spec clap github:ngi-nix/forge#pkgs.krill krill src/bin/krill.rs 'let args = Args::parse();' '<Args as clap::CommandFactory>::command()'` from github:ngi-nix/forge#pkgs.krill 0.16.2."
+    },
+    {
+      "name": "miniserve",
+      "bin": "miniserve",
+      "about": "For when you really just want to serve some files over HTTP right now!",
+      "version": "0.35.0",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/miniserve.usage.kdl",
+      "source": "Made by `usage-spec clap miniserve miniserve src/main.rs 'let args = args::CliArgs::parse();' '<args::CliArgs as clap::CommandFactory>::command()'` from nixpkgs#miniserve 0.35.0."
+    },
+    {
+      "name": "mise",
+      "bin": "mise",
+      "about": "Dev tools, env vars, and tasks in one CLI",
+      "version": null,
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/mise.usage.kdl",
+      "source": "Made by `usage-spec native mise mise usage` from nixpkgs#mise 2026.11.6."
+    },
+    {
+      "name": "mox",
+      "bin": "mox",
+      "about": null,
+      "version": "0.0.17",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/mox.usage.kdl",
+      "source": "Made by `usage-spec flag --subcommand-required github:ngi-nix/forge#pkgs.mox mox main.go 'flag.Usage = func()' flag.CommandLine '' main.go 'c.flag.Usage = c.Usage' c.flag serve` from github:ngi-nix/forge#pkgs.mox 0.0.17."
+    },
+    {
+      "name": "offen",
+      "bin": "offen",
+      "about": null,
+      "version": "1.4.2-unstable-2026-03-04",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/offen.usage.kdl",
+      "source": "Made by `usage-spec flag github:ngi-nix/forge#pkgs.offen offen server/cmd/offen/cmdserve.go 'cmd.Parse(flags)' cmd serve` from github:ngi-nix/forge#pkgs.offen 1.4.2-unstable-2026-03-04."
+    },
+    {
+      "name": "pitchfork",
+      "bin": "pitchfork",
+      "about": "Daemons with DX",
+      "version": "2.35.0",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/pitchfork.usage.kdl",
+      "source": "Made by `usage-spec native pitchfork pitchfork usage` from nixpkgs#pitchfork 2.35.0."
+    },
+    {
+      "name": "rclone",
+      "bin": "rclone",
+      "about": "Show help for rclone commands, flags and backends.",
+      "version": "1.76.0",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/rclone.usage.kdl",
+      "source": "Made by `usage-spec cobra rclone rclone . 'usageRoot()' 'export GOPROXY=https://proxy.golang.org GOFLAGS=-mod=mod; printf \"%s\\n\" \"package main\" \"import (\\\"github.com/rclone/rclone/cmd\\\"; \\\"github.com/spf13/cobra\\\")\" \"func usageRoot() *cobra.Command { return cmd.Root }\" >zz_root.go'` from nixpkgs#rclone 1.76.0."
+    },
+    {
+      "name": "restic",
+      "bin": "restic",
+      "about": "Backup and restore files",
+      "version": "0.20.0",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/restic.usage.kdl",
+      "source": "Made by `usage-spec cobra restic restic cmd/restic 'usageRoot()' 'export GOPROXY=https://proxy.golang.org GOFLAGS=-mod=mod; printf \"%s\\n\" \"package main\" \"import (\\\"github.com/restic/restic/internal/global\\\"; \\\"github.com/spf13/cobra\\\")\" \"func usageRoot() *cobra.Command { return newRootCommand(&global.Options{}) }\" >cmd/restic/zz_root.go; cd cmd/restic'` from nixpkgs#restic 0.20.0."
+    },
+    {
+      "name": "rotonda",
+      "bin": "rotonda",
+      "about": null,
+      "version": "0.6.0",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/rotonda.usage.kdl",
+      "source": "Made by `usage-spec clap github:ngi-nix/forge#pkgs.rotonda rotonda src/main.rs 'let matches = config_args.try_get_matches()' 'config_args.clone()'` from github:ngi-nix/forge#pkgs.rotonda 0.6.0."
+    },
+    {
+      "name": "sqlx",
+      "bin": "sqlx",
+      "about": "Command-line utility for SQLx, the Rust SQL toolkit.",
+      "version": "0.9.1",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/sqlx.usage.kdl",
+      "source": "Made by `usage-spec clap sqlx-cli sqlx src/bin/sqlx.rs '    sqlx_cli::maybe_apply_dotenv();' '<Opt as clap::CommandFactory>::command()'` from nixpkgs#sqlx-cli 0.9.1."
+    },
+    {
+      "name": "stalwart",
+      "bin": "stalwart",
+      "about": "Mail and collaboration server",
+      "version": "1.2.0",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/stalwart.usage.kdl",
+      "source": "The command line of the Stalwart service. The source of the"
+    },
+    {
+      "name": "starship",
+      "bin": "starship",
+      "about": "The cross-shell prompt for astronauts. ☄🌌️",
+      "version": "1.27.0",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/starship.usage.kdl",
+      "source": "Made by `usage-spec clap starship starship src/main.rs 'let args = match Cli::try_parse()' '<Cli as clap::CommandFactory>::command()'` from nixpkgs#starship 1.27.0."
+    },
+    {
+      "name": "static-web-server",
+      "bin": "static-web-server",
+      "about": "A cross-platform, high-performance and asynchronous web server for static files-serving.",
+      "version": "2.44.2",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/static-web-server.usage.kdl",
+      "source": "Made by `usage-spec clap static-web-server static-web-server src/settings/mod.rs '        let opts = match args {' '<General as clap::CommandFactory>::command()'` from nixpkgs#static-web-server 2.44.2."
+    },
+    {
+      "name": "tau-tower",
+      "bin": "tau-tower",
+      "about": "Webradio server, distributes audio stream from a tau-radio client",
+      "version": "0.2.3",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/tau-tower.usage.kdl",
+      "source": "Made by `usage-spec clap github:ngi-nix/forge#pkgs.tau-tower tau-tower src/main.rs 'let args = Args::parse();' '<Args as clap::CommandFactory>::command()'` from github:ngi-nix/forge#pkgs.tau-tower 0.2.101-unstable-2026-08-23."
+    },
+    {
+      "name": "tldr",
+      "bin": "tldr",
+      "about": "A fast TLDR client",
+      "version": "1.9.1",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/tldr.usage.kdl",
+      "source": "Made by `usage-spec clap tealdeer tldr src/main.rs 'let args = Cli::parse();' '<Cli as clap::CommandFactory>::command()'` from nixpkgs#tealdeer 1.9.1."
+    },
+    {
+      "name": "typos",
+      "bin": "typos",
+      "about": "Source Code Spelling Correction",
+      "version": "1.52.2",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/typos.usage.kdl",
+      "source": "Made by `usage-spec clap typos typos crates/typos-cli/src/bin/typos-cli/main.rs 'let result = run();' '<args::Args as clap::CommandFactory>::command()' 'cd crates/typos-cli && export CARGO_TARGET_DIR=$PWD/target'` from nixpkgs#typos 1.52.2."
+    },
+    {
+      "name": "usage",
+      "bin": "usage",
+      "about": "Generate completions, docs, manpages, and SDKs from a usage spec, and run scripts that carry one",
+      "version": "7.3.0",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/usage.usage.kdl",
+      "source": "Made by `usage-spec native usage usage --usage-spec` from nixpkgs#usage 7.3.0."
+    },
+    {
+      "name": "xh",
+      "bin": "xh",
+      "about": "xh is a friendly and fast tool for sending HTTP requests",
+      "version": "0.26.3",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/xh.usage.kdl",
+      "source": "Made by `usage-spec clap xh xh src/main.rs 'let args = Cli::parse();' '<Cli as clap::CommandFactory>::command()'` from nixpkgs#xh 0.26.3."
+    },
+    {
+      "name": "zoxide",
+      "bin": "zoxide",
+      "about": "A smarter cd command for your terminal",
+      "version": "0.10.0",
+      "url": "https://kiaragrouwstra.github.io/usage-store/specs/zoxide.usage.kdl",
+      "source": "Made by `usage-spec clap zoxide zoxide src/main.rs 'match Cmd::parse().run()' '<Cmd as clap::CommandFactory>::command()'` from nixpkgs#zoxide 0.10.0."
+    }
+  ]
+}

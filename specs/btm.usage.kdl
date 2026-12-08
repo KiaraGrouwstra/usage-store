@@ -1,0 +1,173 @@
+// Made by `usage-spec clap bottom btm src/options/args.rs '    BottomArgs::parse()' '<BottomArgs as clap::CommandFactory>::command()' 'cargo add --build clap_usage && cargo add --build clap --features env'` from nixpkgs#bottom 0.15.0.
+name bottom
+bin btm
+version "0.15.0"
+about "A customizable cross-platform graphical process/system monitor for the terminal. Supports Linux, macOS, and Windows."
+usage "Usage: btm [OPTIONS]"
+flag --autohide_time help="Temporarily shows the time scale in graphs." {
+    long_help "Automatically hides the time scale in graphs after being shown for a brief moment when zoomed in/out. If time is disabled using --hide_time then this will have no effect."
+}
+flag "-b --basic" help="Hides graphs and uses a more basic look." {
+    long_help "Hides graphs and uses a more basic look, largely inspired by htop's design."
+}
+flag "-C --config_location" help="Sets the location of the config file." {
+    long_help "Sets the location of the config file. Expects a config file in the TOML format. If it doesn't exist, a default config file is created at the path. If no path is provided, the default config location will be used."
+    arg <PATH>
+}
+flag "-t --default_time_value" help="Default time value for graphs." {
+    long_help "Default time value for graphs. Either a number in milliseconds or a 'human duration' (e.g. 60s, 10m). Defaults to 60s, must be at least 30s."
+    arg <TIME>
+}
+flag --default_widget_count help="Sets the N'th selected widget type as the default." {
+    long_help #"""
+Sets the N'th selected widget type to use as the default widget. Requires 'default_widget_type' to also be set, and defaults to 1.
+
+This reads from left to right, top to bottom. For example, suppose we have a layout that looks like:
++-------------------+-----------------------+
+|      CPU (1)      |        CPU (2)        |
++---------+---------+-------------+---------+
+| Process | CPU (3) | Temperature | CPU (4) |
++---------+---------+-------------+---------+
+
+And we set our default widget type to 'CPU'. If we set '--default_widget_count 1', then it would use the CPU (1) as the default widget. If we set '--default_widget_count 3', it would use CPU (3) as the default instead.
+"""#
+    arg <N>
+}
+flag --default_widget_type help="Sets the default widget type. Use --help for more info." {
+    long_help #"""
+Sets which widget type to use as the default widget. For the default layout, this defaults to the 'process' widget. For a custom layout, it defaults to the first widget it sees.
+
+For example, suppose we have a layout that looks like:
++-------------------+-----------------------+
+|      CPU (1)      |        CPU (2)        |
++---------+---------+-------------+---------+
+| Process | CPU (3) | Temperature | CPU (4) |
++---------+---------+-------------+---------+
+
+Then, setting '--default_widget_type temperature' will make the temperature widget selected by default.
+"""#
+    arg <WIDGET> {
+        choices cpu mem net network proc process processes temp temperature disk batt battery
+    }
+}
+flag --disable_click help="Disables mouse clicks." {
+    long_help "Disables mouse clicks from interacting with bottom."
+}
+flag --disable_keys help="Disables keyboard shortcuts, INCLUDING the ones that stop bottom." {
+    long_help "Disables keyboard shortcuts from interacting with bottom. Note this includes keyboard shortcuts to quit bottom."
+}
+flag "-m --dot_marker" help="Uses a dot marker for graphs." {
+    long_help "Uses a dot marker for graphs as opposed to the default braille marker."
+}
+flag "-e --expanded" help="Expand the default widget upon starting the app." {
+    long_help "Expand the default widget upon starting the app. This flag has no effect in basic mode (--basic)."
+}
+flag --hide_time help="Hides the time scale from being shown."
+flag "-r --rate" help="Sets how often data is refreshed." {
+    long_help "Sets how often data is refreshed. Either a number in milliseconds or a 'human duration' (e.g. 1s, 1m). Defaults to 1s, must be at least 250ms. Smaller values may result in higher system resource usage."
+    arg <TIME>
+}
+flag --retention help="How far back data will be stored up to." {
+    long_help "How far back data will be stored up to. Either a number in milliseconds or a 'human duration' (e.g. 10m, 1h). Defaults to 10 minutes, and must be at least  1 minute. Larger values may result in higher memory usage."
+    arg <TIME>
+}
+flag --show_table_scroll_position help="Shows the list scroll position tracker in the widget title for table widgets."
+flag "-d --time_delta" help="The amount of time changed upon zooming." {
+    long_help "The amount of time changed when zooming in/out. Takes a number in milliseconds or a human duration (e.g. 30s). The minimum is 1s, and defaults to 15s."
+    arg <TIME>
+}
+flag "-S --case_sensitive" help="Enables case sensitivity by default when searching." {
+    long_help "Enables case sensitivity by default when searching for a process."
+}
+flag "-u --current_usage" help="Calculates process CPU usage as a percentage of current usage rather than total usage."
+flag --disable_advanced_kill help="Hides additional stopping options on Unix-like systems." {
+    long_help "Hides additional stopping options on Unix-like systems. Signal 15 (TERM) will be sent when stopping a process."
+}
+flag --read_only help="Prevents performing any actions that affect the system." {
+    long_help "Prevents performing any actions that affect the system. Disables operations such as stopping or sending signals to processes."
+}
+flag --hide_k_threads help="Hide kernel threads."
+flag --get_threads help="Also gather process thread information."
+flag --process_default_sort help="Sets the default sort column for the process widget." {
+    long_help "Sets the default sort column for the process widget. Accepts any of the valid process column names (e.g. \"cpu%\", \"mem\", \"pid\", \"name\"). Overrides the [processes] default_sort setting in the config file."
+    arg <COLUMN>
+}
+flag "-g --group_processes" help="Groups processes with the same name by default when searching." {
+    long_help "Groups processes with the same name by default when searching. Doesn't do anything if --tree is also set, or tree=true in the config."
+}
+flag --process_memory_as_value help="Defaults to showing process memory usage by value." {
+    long_help "Defaults to showing process memory usage by value. Otherwise, it defaults to showing it by percentage."
+}
+flag --process_command help="Shows the full command name instead of the process name by default."
+flag "-R --regex" help="Enables regex by default while searching."
+flag "-T --tree" help="Makes the process widget use tree mode by default."
+flag --tree_collapse help="Collapse process tree by default."
+flag "-n --unnormalized_cpu" help="Show process CPU% usage without averaging over the number of CPU cores."
+flag "-W --whole_word" help="Enables whole-word matching by default while searching."
+flag "-c --celsius" help="Use Celsius as the temperature unit. Default." {
+    long_help "Use Celsius as the temperature unit. This is the default option."
+}
+flag "-f --fahrenheit" help="Use Fahrenheit as the temperature unit."
+flag "-k --kelvin" help="Use Kelvin as the temperature unit."
+flag "-l --cpu_left_legend" help="Puts the CPU chart legend on the left side."
+flag --default_cpu_entry help="Sets which CPU entry type is selected by default." {
+    arg <ENTRY> {
+        choices all avg average
+    }
+}
+flag "-a --hide_avg_cpu" help="Hides the average CPU usage entry."
+flag --memory_legend help="Where to place the legend for the memory chart widget." {
+    arg <POSITION> {
+        choices none top-left top top-right left right bottom-left bottom bottom-right
+    }
+}
+flag --enable_cache_memory help="Enables collecting and displaying cache and buffer memory."
+flag --free_arc help="Subtract reclaimable ARC from memory."
+flag --short_gpu_names help="Use short GPU names (e.g. 'GPU' or 'GPU0', 'GPU1') in the memory widget instead of full GPU names."
+flag --network_legend help="Where to place the legend for the network chart widget." {
+    arg <POSITION> {
+        choices none top-left top top-right left right bottom-left bottom bottom-right
+    }
+}
+flag --network_use_bytes help="Displays the network widget using bytes." {
+    long_help "Displays the network widget using bytes. Defaults to bits."
+}
+flag --network_use_binary_prefix help="Displays the network widget with binary prefixes." {
+    long_help "Displays the network widget binary prefixes (e.g. GiB, MiB) instead of decimal prefixes (e.g. GB, MB)."
+}
+flag --network_use_log help="Displays the network widget with a log scale." {
+    long_help "Displays the network widget with a log scale. Defaults to a non-log scale."
+}
+flag --use_old_network_legend help="(DEPRECATED) Uses a separate network legend." {
+    long_help "(DEPRECATED) Uses separate network widget legend. This display is not tested and may be broken."
+}
+flag --show_packets help="Displays packets information (packet rate and average packet size) in the network widget." {
+    long_help "Displays packets information including packet rate (packets per second) and average packet size in the network widget."
+}
+flag --network_start_zeroed help="Show total network usage from app startup rather than on boot." {
+    long_help "Zeroes out the total network usage (\"All\") counters so it shows the total usage since the app is started, rather than the total usage since boot."
+}
+flag --disk_use_binary_prefix help="Displays the disk widget with binary prefixes." {
+    long_help "Displays the disk widget with binary prefixes (e.g. GiB, MiB) instead of decimal prefixes (e.g. GB, MB)."
+}
+flag --battery help="Shows the battery widget in non-custom layouts." {
+    long_help "Shows the battery widget in default or basic mode, if there is as battery available. This has no effect on custom layouts; if the battery widget is desired for a custom layout, explicitly specify it."
+}
+flag --disable_gpu help="Disable collecting and displaying NVIDIA and AMD GPU information."
+flag --theme help="Use a built-in colour theme, use '--help' for info on the colours. [possible values: default, default-light, gruvbox, gruvbox-light, nord, nord-light]" {
+    long_help #"""
+Use a pre-defined colour theme. Currently supported themes are:
+- default
+- default-light (default but adjusted for lighter backgrounds)
+- gruvbox       (a bright theme with 'retro groove' colours)
+- gruvbox-light (gruvbox but adjusted for lighter backgrounds)
+- nord          (an arctic, north-bluish colour palette)
+- nord-light    (nord but adjusted for lighter backgrounds)
+"""#
+    arg <SCHEME> {
+        choices default default-light gruvbox gruvbox-light nord nord-light
+    }
+}
+flag "-h --help" help="Prints help info (for more details use '--help')."
+flag "-V --version" help="Prints version information."
+

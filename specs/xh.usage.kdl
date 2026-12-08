@@ -1,0 +1,408 @@
+// Made by `usage-spec clap xh xh src/main.rs 'let args = Cli::parse();' '<Cli as clap::CommandFactory>::command()'` from nixpkgs#xh 0.26.3.
+name xh
+bin xh
+version "0.26.3"
+about "xh is a friendly and fast tool for sending HTTP requests"
+long_about #"""
+xh is a friendly and fast tool for sending HTTP requests.
+
+It reimplements as much as possible of HTTPie's excellent design, with a focus on improved performance.
+"""#
+usage "Usage: xh [OPTIONS] <[METHOD] URL> [REQUEST_ITEM]..."
+flag "-j --json" help="(default) Serialize data items from the command line as a JSON object" {
+    long_help #"""
+(default) Serialize data items from the command line as a JSON object.
+
+Overrides both --form and --multipart.
+"""#
+}
+flag "-f --form" help="Serialize data items from the command line as form fields" {
+    long_help #"""
+Serialize data items from the command line as form fields.
+
+Overrides both --json and --multipart.
+"""#
+}
+flag --multipart help="Like --form, but force a multipart/form-data request even without files" {
+    long_help #"""
+Like --form, but force a multipart/form-data request even without files.
+
+Overrides both --json and --form.
+"""#
+}
+flag --raw help="Pass raw request data without extra processing" {
+    arg <RAW>
+}
+flag --pretty help="Controls output processing" {
+    long_help #"""
+Controls output processing. Possible values are:
+
+    all      (default) Enable both coloring and formatting
+    colors   Apply syntax highlighting to output
+    format   Pretty-print json and sort headers
+    none     Disable both coloring and formatting
+
+Defaults to "format" if the NO_COLOR env is set and to "none" if stdout is not tty.
+"""#
+    arg <STYLE> {
+        choices all colors format none
+    }
+}
+flag --format-options help="Set output formatting options" var=#true {
+    long_help #"""
+Set output formatting options. Supported option are:
+
+    json.indent:<NUM>
+    json.format:<true|false>
+    xml.indent:<NUM>
+    xml.format:<true|false>
+    headers.sort:<true|false>
+
+Example: --format-options=json.indent:2,headers.sort:false
+"""#
+    arg <FORMAT_OPTIONS>
+}
+flag "-s --style" help="Output coloring style" {
+    arg <THEME> {
+        choices auto solarized monokai fruity
+    }
+}
+flag --response-charset help="Override the response encoding for terminal display purposes" {
+    long_help #"""
+Override the response encoding for terminal display purposes.
+
+Example: --response-charset=latin1
+"""#
+    arg <ENCODING>
+}
+flag --response-mime help="Override the response mime type for coloring and formatting for the terminal" {
+    long_help #"""
+Override the response mime type for coloring and formatting for the terminal.
+
+Example: --response-mime=application/json
+"""#
+    arg <MIME_TYPE>
+}
+flag "-p --print" help="String specifying what the output should contain" {
+    long_help #"""
+String specifying what the output should contain
+
+    H   request headers
+    B   request body
+    h   response headers
+    b   response body
+    m   response metadata
+
+Example: --print=Hb
+"""#
+    arg <FORMAT>
+}
+flag "-h --headers" help="Print only the response headers. Shortcut for --print=h"
+flag "-b --body" help="Print only the response body. Shortcut for --print=b"
+flag "-m --meta" help="Print only the response metadata. Shortcut for --print=m"
+flag "-v --verbose" help="Print the whole request as well as the response" var=#true count=#true {
+    long_help #"""
+Print the whole request as well as the response.
+
+Additionally, this enables --all for printing intermediary requests/responses while following redirects.
+
+Using verbose twice i.e. -vv will print the response metadata as well.
+
+Equivalent to --print=HhBb --all.
+"""#
+}
+flag --debug help="Print full error stack traces and debug log messages" {
+    long_help #"""
+Print full error stack traces and debug log messages.
+
+Logging can be configured in more detail using the `$RUST_LOG` environment variable. Set `RUST_LOG=trace` to show even more messages. See https://docs.rs/env_logger/0.11.3/env_logger/#enabling-logging.
+"""#
+}
+flag --all help="Show any intermediary requests/responses while following redirects with --follow"
+flag "-P --history-print" help="The same as --print but applies only to intermediary requests/responses" {
+    arg <FORMAT>
+}
+flag "-q --quiet" help="Do not print to stdout or stderr" var=#true count=#true {
+    long_help #"""
+Do not print to stdout or stderr.
+
+Using quiet twice i.e. -qq will suppress warnings as well.
+"""#
+}
+flag "-S --stream" help="Always stream the response body"
+flag "-x --compress" help="Content compressed (encoded) with Deflate algorithm" var=#true count=#true {
+    long_help #"""
+Content compressed (encoded) with Deflate algorithm.
+
+The Content-Encoding header is set to deflate.
+
+Compression is skipped if it appears that compression ratio is negative. Compression can be forced by repeating this option.
+
+Note: Compression cannot be used if the Content-Encoding request header is present.
+"""#
+}
+flag "-o --output" help="Save output to FILE instead of stdout" {
+    arg <FILE>
+}
+flag "-d --download" help="Download the body to a file instead of printing it" {
+    long_help #"""
+Download the body to a file instead of printing it.
+
+The Accept-Encoding header is set to identity and any redirects will be followed.
+"""#
+}
+flag "-c --continue" help="Resume an interrupted download. Requires --download and --output"
+flag --session help="Create, or reuse and update a session" {
+    long_help #"""
+Create, or reuse and update a session.
+
+Within a session, custom headers, auth credentials, as well as any cookies sent by the server persist between requests.
+"""#
+    arg <FILE>
+}
+flag --session-read-only help="Create or read a session without updating it from the request/response exchange" {
+    arg <FILE>
+}
+flag "-A --auth-type" help="Specify the auth mechanism" {
+    arg <AUTH_TYPE> {
+        choices basic bearer digest
+    }
+}
+flag "-a --auth" help="Authenticate as USER with PASS (-A basic|digest) or with TOKEN (-A bearer)" {
+    long_help #"""
+Authenticate as USER with PASS (-A basic|digest) or with TOKEN (-A bearer).
+
+PASS will be prompted if missing. Use a trailing colon (i.e. "USER:") to authenticate with just a username.
+
+TOKEN is expected if --auth-type=bearer.
+"""#
+    arg "<USER[:PASS] | TOKEN>"
+}
+flag --bearer help="Authenticate with a bearer token" hide=#true {
+    arg <TOKEN>
+}
+flag --ignore-netrc help="Do not use credentials from .netrc"
+flag --unstable-m-sig-id help="Message signature key identifier (RFC 9421)" hide=#true {
+    arg <KEY_ID>
+}
+flag --unstable-m-sig-key help="Message signature key material (RFC 9421)" hide=#true {
+    long_help #"""
+Message signature key material (RFC 9421).
+
+Can be a raw string or a file path starting with @.
+"""#
+    arg <KEY>
+}
+flag --unstable-m-sig-alg help="Message signature algorithm (RFC 9421)" hide=#true {
+    long_help #"""
+Message signature algorithm (RFC 9421).
+
+Supported algorithms: hmac-sha256, ed25519, ecdsa-p256-sha256, ecdsa-p384-sha384, rsa-v1_5-sha256, rsa-pss-sha512.
+"""#
+    arg <ALG> {
+        choices hmac-sha256 ed25519 ecdsa-p256-sha256 ecdsa-p384-sha384 rsa-v1_5-sha256 rsa-pss-sha512
+    }
+}
+flag --unstable-m-sig-comp help="Comma-separated list of message signature components (RFC 9421)" var=#true hide=#true {
+    long_help #"""
+Comma-separated list of message signature components (RFC 9421).
+
+If not specified, defaults to "@method, @authority, @target-uri". This flag can be passed multiple times; values are appended in order. "@query-params" is a shorthand for all query parameters. "content-digest" is included if there's a body.
+
+Example: "@method,@path,content-digest"
+"""#
+    arg <COMPONENTS>
+}
+flag --offline help="Construct HTTP requests without sending them anywhere"
+flag --check-status help="(default) Exit with an error status code if the server replies with an error" {
+    long_help #"""
+(default) Exit with an error status code if the server replies with an error.
+
+The exit code will be 4 on 4xx (Client Error), 5 on 5xx (Server Error), or 3 on 3xx (Redirect) if --follow isn't set.
+
+If stdout is redirected then a warning is written to stderr.
+"""#
+}
+flag "-F --follow" help="Do follow redirects"
+flag --max-redirects help="Number of redirects to follow. Only respected if --follow is used" {
+    arg <NUM>
+}
+flag --timeout help="Connection timeout of the request" {
+    long_help #"""
+Connection timeout of the request.
+
+The default value is "0", i.e., there is no timeout limit.
+"""#
+    arg <SEC>
+}
+flag --proxy help="Use a proxy for a protocol. For example: --proxy https:http://proxy.host:8080" var=#true {
+    long_help #"""
+Use a proxy for a protocol. For example: --proxy https:http://proxy.host:8080.
+
+PROTOCOL can be "all", "http" or "https".
+
+If your proxy requires credentials, put them in the URL, like so: --proxy http:socks5://user:password@proxy.host:8000.
+
+You can specify proxies for multiple protocols by repeating this option.
+
+The environment variables "ALL_PROXY", "HTTP_PROXY" and "HTTPS_PROXY" can also be used, but are completely ignored if --proxy is passed.
+"""#
+    arg <PROTOCOL:URL>
+}
+flag --verify help="If \"no\", skip SSL verification. If a file path, use it as a CA bundle" {
+    long_help #"""
+If "no", skip SSL verification. If a file path, use it as a CA bundle.
+
+Specifying a CA bundle will disable the system's built-in root certificates.
+
+"false" instead of "no" also works. The default is "yes" ("true").
+"""#
+    arg <VERIFY>
+}
+flag --cert help="Use a client side certificate for SSL" {
+    arg <FILE>
+}
+flag --cert-key help="A private key file to use with --cert" {
+    long_help #"""
+A private key file to use with --cert.
+
+Only necessary if the private key is not contained in the cert file.
+"""#
+    arg <FILE>
+}
+flag --ssl help="Force a particular TLS version" {
+    long_help #"""
+Force a particular TLS version.
+
+"auto" gives the default behavior of negotiating a version with the server.
+"""#
+    arg <VERSION> {
+        choices auto ssl2.3 tls1 tls1.1 tls1.2 tls1.3
+    }
+}
+flag --native-tls help="Use the system TLS library instead of rustls (if enabled at compile time)" hide=#true
+flag --default-scheme help="The default scheme to use if not specified in the URL" hide=#true {
+    arg <SCHEME>
+}
+flag --https help="Make HTTPS requests if not specified in the URL"
+flag --http-version help="HTTP version to use" {
+    arg <VERSION> {
+        choices "1.0" "1" "1.1" "2" "2-prior-knowledge" "3-prior-knowledge"
+    }
+}
+flag --resolve help="Override DNS resolution for specific domain to a custom IP" var=#true {
+    long_help #"""
+Override DNS resolution for specific domain to a custom IP.
+
+You can override multiple domains by repeating this option.
+
+Example: --resolve=example.com:127.0.0.1
+"""#
+    arg <HOST:ADDRESS>
+}
+flag --interface help="Bind to a network interface or local IP address" {
+    long_help #"""
+Bind to a network interface or local IP address.
+
+Example: --interface=eth0 --interface=192.168.0.2
+"""#
+    arg <NAME>
+}
+flag "-4 --ipv4" help="Resolve hostname to ipv4 addresses only"
+flag "-6 --ipv6" help="Resolve hostname to ipv6 addresses only"
+flag --unix-socket help="Connect using a Unix domain socket" {
+    long_help #"""
+Connect using a Unix domain socket.
+
+Example: xh :/index.html --unix-socket=/var/run/temp.sock
+"""#
+    arg <FILE>
+}
+flag "-I --ignore-stdin" help="Do not attempt to read stdin" {
+    long_help #"""
+Do not attempt to read stdin.
+
+This disables the default behaviour of reading the request body from stdin when a redirected input is detected.
+
+It is recommended to pass this flag when using xh for scripting purposes. For more information, refer to https://httpie.io/docs/cli/best-practices.
+"""#
+}
+flag --curl help="Print a translation to a curl command" {
+    long_help #"""
+Print a translation to a curl command.
+
+For translating the other way, try https://curl2httpie.online/.
+"""#
+}
+flag --curl-long help="Use the long versions of curl's flags"
+flag --generate help="Generate shell completions or man pages" {
+    long_help #"""
+Generate shell completions or man pages. Possible values are:
+
+    complete-bash         Generate completions for bash
+    complete-elvish       Generate completions for elvish
+    complete-fish         Generage completions for fish
+    complete-nushell      Generate completions for nushell
+    complete-powershell   Generate completions for powershell
+    complete-zsh          Generate completions for zsh
+    man                   Generate manual page in roff format
+    man-markdown          Generate manual page in markdown format
+
+Example: xh --generate=complete-bash > xh.bash
+"""#
+    arg <KIND> {
+        choices complete-bash complete-elvish complete-fish complete-nushell complete-powershell complete-zsh man man-markdown
+    }
+}
+flag --help help="Print help"
+arg "<[METHOD] URL>" help="The request URL, preceded by an optional HTTP method" help_long=#"""
+The request URL, preceded by an optional HTTP method.
+
+If the method is omitted, it will default to GET, or to POST if the request contains a body.
+
+The URL scheme defaults to "http://" normally, or "https://" if the program is invoked as "xhs".
+
+A leading colon works as shorthand for localhost. ":8000" is equivalent to "localhost:8000", and ":/path" is equivalent to "localhost/path".
+"""#
+arg "[REQUEST_ITEM]…" help="Optional key-value pairs to be included in the request." help_long=#"""
+Optional key-value pairs to be included in the request.
+
+The separator is used to determine the type:
+
+    key==value
+        Add a query string to the URL.
+
+    key=value
+        Add a JSON property (--json) or form field (--form) to the request body.
+
+    key:=value
+        Add a field with a literal JSON value to the request body.
+
+        Example: "numbers:=[1,2,3] enabled:=true"
+
+    key@filename
+        Upload a file (requires --form or --multipart).
+
+        To set the filename and mimetype, ";type=" and ";filename=" can be used respectively.
+
+        Example: "pfp@ra.jpg;type=image/jpeg;filename=profile.jpg"
+
+    @filename
+        Use a file as the request body.
+
+    header:value
+        Add a header, e.g. "user-agent:foobar"
+
+    header:
+        Unset a header, e.g. "connection:"
+
+    header;
+        Add a header with an empty value.
+
+An "@" prefix can be used to read a value from a file. For example: "x-api-key:@api-key.txt".
+
+A backslash can be used to escape special characters, e.g. "weird\:key=value".
+
+To construct a complex JSON object, the REQUEST_ITEM's key can be set to a JSON path instead of a field name. For more information on this syntax, refer to https://httpie.io/docs/cli/nested-json.
+"""# required=#false var=#true
+

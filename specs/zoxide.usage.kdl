@@ -1,0 +1,64 @@
+// Made by `usage-spec clap zoxide zoxide src/main.rs 'match Cmd::parse().run()' '<Cmd as clap::CommandFactory>::command()'` from nixpkgs#zoxide 0.10.0.
+name zoxide
+bin zoxide
+version "0.10.0"
+about "A smarter cd command for your terminal"
+usage "Usage: zoxide <COMMAND>"
+cmd add help="Add a new directory or increment its rank" {
+    flag "-s --score" help="The rank to increment the entry if it exists or initialize it with if it doesn't" {
+        arg <SCORE>
+    }
+    arg <PATHS>… var=#true
+}
+cmd edit help="Edit the database" {
+    cmd decrement hide=#true {
+        arg <PATH>
+    }
+    cmd delete hide=#true {
+        arg <PATH>
+    }
+    cmd increment hide=#true {
+        arg <PATH>
+    }
+    cmd reload hide=#true
+}
+cmd import subcommand_required=#true help="Import entries from another application" {
+    flag --merge help="Merge into existing database" global=#true
+    cmd atuin help="Import from atuin"
+    cmd autojump help="Import from autojump"
+    cmd fasd help="Import from fasd"
+    cmd z help="Import from z"
+    cmd z.lua help="Import from z.lua"
+    cmd zsh-z help="Import from zsh-z"
+}
+cmd init help="Generate shell configuration" {
+    flag --no-cmd help="Prevents zoxide from defining the `z` and `zi` commands"
+    flag --cmd help="Changes the prefix of the `z` and `zi` commands" default=z {
+        arg <CMD>
+    }
+    flag --hook help="Changes how often zoxide increments a directory's score" default=pwd {
+        arg <HOOK> {
+            choices none prompt pwd
+        }
+    }
+    arg <SHELL> {
+        choices bash elvish fish nushell posix ksh powershell tcsh xonsh zsh
+    }
+}
+cmd query help="Search for a directory in the database" {
+    flag "-a --all" help="Show unavailable directories"
+    flag "-i --interactive" help="Use interactive selection"
+    flag "-l --list" help="List all matching directories"
+    flag "-s --score" help="Print score with results"
+    flag --exclude help="Exclude the current directory" {
+        arg <path>
+    }
+    flag --base-dir help="Only search within this directory" {
+        arg <path>
+    }
+    arg "[KEYWORDS]…" required=#false var=#true
+}
+cmd remove help="Remove a directory from the database" {
+    arg "[PATHS]…" required=#false var=#true
+}
+

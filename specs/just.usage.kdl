@@ -1,0 +1,149 @@
+// Made by `usage-spec clap just just src/main.rs 'if env::var_os("JUST_COMPLETE")' '<just::Arguments as clap::CommandFactory>::command()'` from nixpkgs#just 1.59.0.
+name just
+bin just
+version "1.59.0"
+about "🤖 Just a command runner - https://github.com/casey/just"
+usage "Usage: just [OPTIONS] [ARGUMENTS]..."
+flag --alias-style help="Set list command alias display style" env=JUST_ALIAS_STYLE default=right {
+    arg <ALIAS_STYLE> {
+        choices left right separate
+    }
+}
+flag --allow-missing help="Ignore missing recipe and module errors" env=JUST_ALLOW_MISSING
+flag --ceiling help="Do not ascend above <CEILING> directory when searching for a justfile." env=JUST_CEILING {
+    arg <CEILING>
+}
+flag --check help="Run `--fmt` in 'check' mode. Exits with 0 if justfile is formatted correctly. Exits with 1 and prints a diff if formatting is required."
+flag --chooser help="Override binary invoked by `--choose`" env=JUST_CHOOSER {
+    arg <CHOOSER>
+}
+flag --clear-shell-args help="Clear shell arguments"
+flag --color help="Print colorful output" env=JUST_COLOR default=auto {
+    arg <COLOR> {
+        choices always auto never
+    }
+}
+flag --command-color help="Echo recipe lines in <COMMAND-COLOR>" env=JUST_COMMAND_COLOR {
+    arg <COMMAND_COLOR> {
+        choices black blue cyan green purple red yellow
+    }
+}
+flag --complete-aliases help="Auto-complete recipe aliases" env=JUST_COMPLETE_ALIASES
+flag --cygpath help="Use binary at <CYGPATH> to convert between unix and Windows paths" env=JUST_CYGPATH default=cygpath {
+    arg <CYGPATH>
+}
+flag --default-list help="List recipes when no arguments are provided" env=JUST_DEFAULT_LIST
+flag --dotenv-command help="Run <COMMAND> and load its output as an environment file" var=#true env=JUST_DOTENV_COMMAND {
+    arg <COMMAND>
+}
+flag "-F --dotenv-filename" help="Search for an environment file named <DOTENV-FILENAME> instead of `.env`" var=#true {
+    arg <DOTENV_FILENAME>
+}
+flag "-E --dotenv-path" help="Load <DOTENV-PATH> as an environment file instead of searching for one" var=#true {
+    arg <DOTENV_PATH>
+}
+flag "-n --dry-run" help="Print what just would do without doing it" env=JUST_DRY_RUN
+flag --dump-format help="Dump justfile as <FORMAT>" env=JUST_DUMP_FORMAT default=just {
+    arg <FORMAT> {
+        choices json just
+    }
+}
+flag --evaluate-format help="Print evaluated variables in <FORMAT>" env=JUST_EVALUATE_FORMAT default=just {
+    arg <FORMAT> {
+        choices just shell
+    }
+}
+flag --explain help="Print recipe doc comment before running it" env=JUST_EXPLAIN
+flag "-g --global-justfile" help="Use global justfile"
+flag --group help="Only list recipes in <GROUP>" var=#true env=JUST_GROUP {
+    arg <GROUP>
+}
+flag --highlight help="Highlight echoed recipe lines in bold" env=JUST_HIGHLIGHT
+flag --indentation help="Indent recipes bodies with <INDENTATION>" env=JUST_INDENTATION {
+    arg <INDENTATION>
+}
+flag --jobs help="Run at most <N> recipes simultaneously with the [parallel] attribute" env=JUST_JOBS {
+    arg <N>
+}
+flag "-f --justfile" help="Use <JUSTFILE> as justfile or `-` to read from standard input" env=JUST_JUSTFILE {
+    arg <JUSTFILE>
+}
+flag --justfile-name help="Search for justfile named <NAME>, accepts multiple `,`-separated values and may be repeated" var=#true env=JUST_JUSTFILE_NAME {
+    arg <NAME>
+}
+flag --list-heading help="Print <TEXT> before list" env=JUST_LIST_HEADING default="Available recipes:\n" {
+    arg <TEXT>
+}
+flag --list-prefix help="Print <TEXT> before each list item" env=JUST_LIST_PREFIX default="    " {
+    arg <TEXT>
+}
+flag --list-submodules help="List recipes in submodules" env=JUST_LIST_SUBMODULES
+flag --no-aliases help="Don't show aliases in list" env=JUST_NO_ALIASES
+flag --no-cache help="Bypass recipe cache" env=JUST_NO_CACHE
+flag --no-deps help="Don't run recipe dependencies" env=JUST_NO_DEPS
+flag --no-dotenv help="Don't load `.env` file" env=JUST_NO_DOTENV
+flag --no-highlight help="Don't highlight echoed recipe lines in bold" env=JUST_NO_HIGHLIGHT
+flag --one help="Forbid multiple recipes from being invoked on the command line" env=JUST_ONE
+flag "-q --quiet" help="Suppress all output" env=JUST_QUIET
+flag --set help="Override <VARIABLE> with <VALUE>" var=#true {
+    arg "<VARIABLE VALUE>"
+}
+flag --shell help="Invoke <SHELL> to run recipes" {
+    arg <SHELL>
+}
+flag --shell-arg help="Invoke shell with <SHELL-ARG> as an argument" var=#true allow_hyphen_values=#true {
+    arg <SHELL_ARG>
+}
+flag --shell-command help="Invoke <COMMAND> with the shell used to run recipe lines and backticks"
+flag --changelog help="Print changelog"
+flag --choose help="Select one or more recipes to run using a binary chooser. If `--chooser` is not passed the chooser defaults to the value of $JUST_CHOOSER, falling back to `fzf`"
+flag --clean help="Clear recipe cache, optionally restricted to recipes whose path begins with <RECIPE_PATH>" var=#true {
+    arg <RECIPE_PATH>
+}
+flag "-c --command" help="Run an arbitrary command with the working directory, `.env`, overrides, and exports set" var=#true allow_hyphen_values=#true {
+    arg <COMMAND>
+}
+flag --completions help="Print shell completion script for <SHELL>" {
+    arg <SHELL> {
+        choices bash elvish fish nushell nu powershell zsh
+    }
+}
+flag --dump help="Print justfile"
+flag "-e --edit" help="Edit justfile with editor given by $VISUAL or $EDITOR, falling back to `vim`"
+flag --evaluate help="Evaluate and print all variables. If a variable name is given as an argument, only print that variable's value."
+flag --fmt help="Format and overwrite justfile"
+flag --groups help="List recipe groups"
+flag --init help="Initialize new justfile in project root"
+flag --json help="Print justfile as JSON"
+flag "-l --list" help="List available recipes in <MODULE> or root if omitted" var=#true {
+    arg <MODULE>
+}
+flag --man help="Print man page"
+flag --request help="Execute <REQUEST>. For internal testing purposes only. May be changed or removed at any time." hide=#true {
+    arg <REQUEST>
+}
+flag "-s --show" help="Show recipe at <RECIPE_PATH>" var=#true {
+    arg <RECIPE_PATH>
+}
+flag --summary help="List names of available recipes"
+flag --usage help="Print usage information for recipe at <PATH> or all recipes in module at <PATH>, defaulting to all recipes in the root justfile" var=#true {
+    arg <PATH>
+}
+flag --variables help="List names of variables"
+flag --tempdir help="Save temporary files to <TEMPDIR>." env=JUST_TEMPDIR {
+    arg <TEMPDIR>
+}
+flag --time help="Print recipe execution time" env=JUST_TIME
+flag --timestamp help="Print recipe command timestamps" env=JUST_TIMESTAMP
+flag --timestamp-format help="Timestamp format string" env=JUST_TIMESTAMP_FORMAT default=%H:%M:%S {
+    arg <TIMESTAMP_FORMAT>
+}
+flag "-u --unsorted" help="Return list and summary entries in source order" env=JUST_UNSORTED
+flag --unstable help="Enable unstable features" env=JUST_UNSTABLE
+flag "-v --verbose" help="Use verbose output" var=#true count=#true env=JUST_VERBOSE
+flag "-d --working-directory" help="Use <WORKING-DIRECTORY> as working directory" env=JUST_WORKING_DIRECTORY {
+    arg <WORKING_DIRECTORY>
+}
+flag --yes help="Automatically confirm all recipes." env=JUST_YES
+arg "[ARGUMENTS]…" help="Overrides and recipe(s) to run, defaulting to the first recipe in the justfile" required=#false var=#true
+

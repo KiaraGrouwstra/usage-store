@@ -1,0 +1,199 @@
+// Made by `usage-spec clap starship starship src/main.rs 'let args = match Cli::try_parse()' '<Cli as clap::CommandFactory>::command()'` from nixpkgs#starship 1.27.0.
+name starship
+bin starship
+version "1.27.0"
+about "The cross-shell prompt for astronauts. ☄🌌️"
+usage "Usage: starship <COMMAND>"
+cmd bug-report help="Create a pre-populated GitHub issue with information about your configuration"
+cmd completions help="Generate starship shell completions for your shell to stdout" {
+    arg <SHELL> {
+        choices bash elvish fish nushell powershell pwsh power-shell zsh
+    }
+}
+cmd config help="Edit the starship configuration" {
+    arg "[NAME]" help="Configuration key to edit" required=#false
+    arg "[VALUE]" help="Value to place into that key" required=#false
+}
+cmd explain help="Explains the currently showing modules" {
+    flag "-s --status" help="The status code of the previously run command as an unsigned or signed 32bit integer" {
+        arg <STATUS_CODE>
+    }
+    flag --pipestatus help="Bash, Fish and Zsh support returning codes for each process in a pipeline" var=#true {
+        arg <PIPESTATUS>
+    }
+    flag "-w --terminal-width" help="The width of the current interactive terminal" default="80" {
+        arg <TERMINAL_WIDTH>
+    }
+    flag "-p --path" help="The path that the prompt should render for" {
+        arg <PATH>
+    }
+    flag "-P --logical-path" help="The logical path that the prompt should render for. This path should be a virtual/logical representation of the PATH argument" {
+        arg <LOGICAL_PATH>
+    }
+    flag "-d --cmd-duration" help="The execution duration of the last command, in milliseconds" {
+        arg <CMD_DURATION>
+    }
+    flag "-k --keymap" help="The keymap of fish/zsh/cmd" default=viins {
+        arg <KEYMAP>
+    }
+    flag "-j --jobs" help="The number of currently running jobs" default="0" {
+        arg <JOBS>
+    }
+    flag --shlvl help="The current value of SHLVL, for shells that mis-handle it in $()" {
+        arg <SHLVL>
+    }
+}
+cmd init help="Prints the shell function used to execute starship" {
+    flag --print-full-init
+    arg <SHELL>
+}
+cmd module help="Prints a specific prompt module" {
+    flag "-l --list" help="List out all supported modules"
+    flag "-s --status" help="The status code of the previously run command as an unsigned or signed 32bit integer" {
+        arg <STATUS_CODE>
+    }
+    flag --pipestatus help="Bash, Fish and Zsh support returning codes for each process in a pipeline" var=#true {
+        arg <PIPESTATUS>
+    }
+    flag "-w --terminal-width" help="The width of the current interactive terminal" default="80" {
+        arg <TERMINAL_WIDTH>
+    }
+    flag "-p --path" help="The path that the prompt should render for" {
+        arg <PATH>
+    }
+    flag "-P --logical-path" help="The logical path that the prompt should render for. This path should be a virtual/logical representation of the PATH argument" {
+        arg <LOGICAL_PATH>
+    }
+    flag "-d --cmd-duration" help="The execution duration of the last command, in milliseconds" {
+        arg <CMD_DURATION>
+    }
+    flag "-k --keymap" help="The keymap of fish/zsh/cmd" default=viins {
+        arg <KEYMAP>
+    }
+    flag "-j --jobs" help="The number of currently running jobs" default="0" {
+        arg <JOBS>
+    }
+    flag --shlvl help="The current value of SHLVL, for shells that mis-handle it in $()" {
+        arg <SHLVL>
+    }
+    arg "[NAME]" help="The name of the module to be printed" required=#false
+}
+cmd preset help="Prints a preset config" {
+    flag "-o --output" help="Output the preset to a file instead of stdout" {
+        arg <OUTPUT>
+    }
+    flag "-f --force" help="Forcibly overwrite the output file if it already exists"
+    flag "-l --list" help="List out all preset names"
+    arg "[NAME]" help="The name of preset to be printed" required=#false {
+        choices bracketed-segments catppuccin-powerline gruvbox-rainbow jetpack nerd-font-symbols no-empty-icons no-nerd-font no-runtime-versions pastel-powerline plain-text-symbols pure-preset tokyo-night
+    }
+}
+cmd print-config help="Prints the computed starship configuration" {
+    flag "-d --default" help="Print the default instead of the computed config"
+    arg "[NAME]…" help="Configuration keys to print" required=#false var=#true
+}
+cmd prompt help="Prints the full starship prompt" {
+    flag --right help="Print the right prompt (instead of the standard left prompt)"
+    flag --profile help="Print the prompt with the specified profile name (instead of the standard left prompt)" {
+        arg <PROFILE>
+    }
+    flag --continuation help="Print the continuation prompt (instead of the standard left prompt)"
+    flag "-s --status" help="The status code of the previously run command as an unsigned or signed 32bit integer" {
+        arg <STATUS_CODE>
+    }
+    flag --pipestatus help="Bash, Fish and Zsh support returning codes for each process in a pipeline" var=#true {
+        arg <PIPESTATUS>
+    }
+    flag "-w --terminal-width" help="The width of the current interactive terminal" default="80" {
+        arg <TERMINAL_WIDTH>
+    }
+    flag "-p --path" help="The path that the prompt should render for" {
+        arg <PATH>
+    }
+    flag "-P --logical-path" help="The logical path that the prompt should render for. This path should be a virtual/logical representation of the PATH argument" {
+        arg <LOGICAL_PATH>
+    }
+    flag "-d --cmd-duration" help="The execution duration of the last command, in milliseconds" {
+        arg <CMD_DURATION>
+    }
+    flag "-k --keymap" help="The keymap of fish/zsh/cmd" default=viins {
+        arg <KEYMAP>
+    }
+    flag "-j --jobs" help="The number of currently running jobs" default="0" {
+        arg <JOBS>
+    }
+    flag --shlvl help="The current value of SHLVL, for shells that mis-handle it in $()" {
+        arg <SHLVL>
+    }
+}
+cmd session help="Generate random session key"
+cmd statusline help="Prints the statusline with a specific profile" {
+    flag --profile {
+        arg <PROFILE>
+    }
+    flag "-s --status" help="The status code of the previously run command as an unsigned or signed 32bit integer" {
+        arg <STATUS_CODE>
+    }
+    flag --pipestatus help="Bash, Fish and Zsh support returning codes for each process in a pipeline" var=#true {
+        arg <PIPESTATUS>
+    }
+    flag "-w --terminal-width" help="The width of the current interactive terminal" default="80" {
+        arg <TERMINAL_WIDTH>
+    }
+    flag "-p --path" help="The path that the prompt should render for" {
+        arg <PATH>
+    }
+    flag "-P --logical-path" help="The logical path that the prompt should render for. This path should be a virtual/logical representation of the PATH argument" {
+        arg <LOGICAL_PATH>
+    }
+    flag "-d --cmd-duration" help="The execution duration of the last command, in milliseconds" {
+        arg <CMD_DURATION>
+    }
+    flag "-k --keymap" help="The keymap of fish/zsh/cmd" default=viins {
+        arg <KEYMAP>
+    }
+    flag "-j --jobs" help="The number of currently running jobs" default="0" {
+        arg <JOBS>
+    }
+    flag --shlvl help="The current value of SHLVL, for shells that mis-handle it in $()" {
+        arg <SHLVL>
+    }
+    arg <PROVIDER> help="The statusline provider to use" {
+        choices claude-code claude
+    }
+}
+cmd time hide=#true help="Prints time in milliseconds"
+cmd timings help="Prints timings of all active modules" {
+    flag "-s --status" help="The status code of the previously run command as an unsigned or signed 32bit integer" {
+        arg <STATUS_CODE>
+    }
+    flag --pipestatus help="Bash, Fish and Zsh support returning codes for each process in a pipeline" var=#true {
+        arg <PIPESTATUS>
+    }
+    flag "-w --terminal-width" help="The width of the current interactive terminal" default="80" {
+        arg <TERMINAL_WIDTH>
+    }
+    flag "-p --path" help="The path that the prompt should render for" {
+        arg <PATH>
+    }
+    flag "-P --logical-path" help="The logical path that the prompt should render for. This path should be a virtual/logical representation of the PATH argument" {
+        arg <LOGICAL_PATH>
+    }
+    flag "-d --cmd-duration" help="The execution duration of the last command, in milliseconds" {
+        arg <CMD_DURATION>
+    }
+    flag "-k --keymap" help="The keymap of fish/zsh/cmd" default=viins {
+        arg <KEYMAP>
+    }
+    flag "-j --jobs" help="The number of currently running jobs" default="0" {
+        arg <JOBS>
+    }
+    flag --shlvl help="The current value of SHLVL, for shells that mis-handle it in $()" {
+        arg <SHLVL>
+    }
+}
+cmd toggle help="Toggle a given starship module" {
+    arg <NAME> help="The name of the module to be toggled"
+    arg "[VALUE]" help="The key of the config to be toggled" required=#false default=disabled
+}
+

@@ -1,0 +1,1687 @@
+// Made by `usage-spec native pitchfork pitchfork usage` from nixpkgs#pitchfork 2.35.0.
+// @generated from usage-rs metadata
+name pitchfork
+bin pitchfork
+version "2.35.0"
+about "Daemons with DX"
+unknown_flags error
+external_subcommand #true
+arg_required_else_help #true
+subcommand_required #true
+flagset list {
+    flag --json
+}
+flag "-h --help" help="Print help" action=help builtin=#true
+flag "-V --version" help="Print version" action=version builtin=#true
+cmd activate help="Activate pitchfork in your shell session" effect=read {
+    long_help #"""
+Activate pitchfork in your shell session
+
+Generates shell code that enables automatic daemon management when changing
+directories. Required for auto-start/stop features in pitchfork.toml.
+
+Supported shells: bash, zsh, fish
+
+Add to your shell config:
+
+    bash (~/.bashrc):
+      eval "$(pitchfork activate bash)"
+
+    zsh (~/.zshrc):
+      eval "$(pitchfork activate zsh)"
+
+    fish (~/.config/fish/config.fish):
+      pitchfork activate fish | source
+"""#
+    flag "-h --help" help="Print help" action=help builtin=#true
+    arg <SHELL> help="Shell to activate (bash, zsh, fish)" {
+        choices {
+            choice bash
+            choice zsh
+            choice fish
+        }
+    }
+}
+cmd api-schema help="Generate JSON documentation for the web API endpoints" hide=#true effect=read {
+    flag "-h --help" help="Print help" action=help builtin=#true
+}
+cmd boot help="Enable or disable boot start" effect=read subcommand_required=#true {
+    long_help #"""
+Enable or disable boot start
+
+Manages whether pitchfork supervisor starts automatically at system boot on
+macOS and Linux or at login on Windows. Uses launchd on macOS, systemd on
+Linux, and a registry startup entry on Windows.
+
+On macOS and Linux, running as root (or via sudo) registers a system-level
+entry that starts pitchfork for all users:
+
+    macOS: /Library/LaunchDaemons/pitchfork.plist
+    Linux: /etc/systemd/system/pitchfork.service
+
+On macOS and Linux, running as a normal user registers a user-level entry:
+
+    macOS: ~/Library/LaunchAgents/pitchfork.plist
+    Linux: ~/.config/systemd/user/pitchfork.service
+
+A system-level entry registered through sudo records the invoking user
+(`supervisor run --boot --invoking-user <user>`). At boot, the root supervisor
+behaves as if that user had started it with sudo: it reads their
+~/.config/pitchfork/config.toml, keeps state files and IPC sockets in their
+home directory, and runs daemons as that user unless `settings.supervisor.user`
+or a daemon's `user` says otherwise. A system-level entry registered from a
+root login shell records no user and runs entirely as root.
+
+Running `enable` again rewrites an existing entry, for example to record the
+invoking user in an entry created by an older version.
+
+On Windows, new entries use HKLM when permitted and otherwise HKCU. Updates
+keep an existing entry in its original registry root, including executable
+paths with spaces and Unicode. Automatic path repair preserves Task Manager
+approval; explicitly enable boot start to re-enable a disabled entry.
+
+Subcommands:
+
+    enable    Register pitchfork to start on boot
+    disable   Remove pitchfork from boot startup
+    status    Check if boot start is currently enabled
+
+Examples:
+
+    pitchfork boot enable           Start pitchfork on system boot (user-level)
+    sudo pitchfork boot enable      Start pitchfork on system boot (system-level)
+    pitchfork boot disable          Don't start pitchfork on boot
+    pitchfork boot status           Check boot start status
+"""#
+    flag "-h --help" help="Print help" action=help builtin=#true
+    cmd enable help="Enable boot start for pitchfork supervisor" effect=write {
+        long_help #"""
+Enable boot start for pitchfork supervisor
+
+Registers pitchfork to start automatically at system boot on macOS and Linux
+or at login on Windows.
+
+On macOS and Linux, running as root (or via sudo) creates a system-level entry:
+
+    macOS: /Library/LaunchDaemons/pitchfork.plist
+    Linux: /etc/systemd/system/pitchfork.service
+
+On macOS and Linux, running as a normal user creates a user-level entry:
+
+    macOS: ~/Library/LaunchAgents/pitchfork.plist
+    Linux: ~/.config/systemd/user/pitchfork.service
+
+Through sudo, the system-level entry records the invoking user so the root
+supervisor uses that user's configuration, state directory, and identity at
+boot, as `sudo pitchfork supervisor start` would. Set `settings.supervisor.user`
+to choose a different user for state and daemons.
+
+If an entry already exists at this level, it is rewritten with the current
+binary path and invoking user when needed.
+
+On Windows, new entries use HKLM when permitted and otherwise HKCU. Updates
+preserve an existing entry's registry root. Paths with spaces and Unicode are
+supported. An existing HKLM entry may require an elevated terminal to update.
+This command can re-enable an entry disabled in Task Manager; automatic path
+repair preserves its approval instead.
+"""#
+        flag "-h --help" help="Print help" action=help builtin=#true
+    }
+    cmd disable help="Disable boot start for pitchfork supervisor" effect=write {
+        long_help #"""
+Disable boot start for pitchfork supervisor
+
+Removes the boot start registration. Pitchfork will no longer start
+automatically at system boot or Windows login.
+"""#
+        flag "-h --help" help="Print help" action=help builtin=#true
+    }
+    cmd status help="Check boot start status" effect=read {
+        long_help #"""
+Check boot start status
+
+Reports whether pitchfork is configured to start at system boot or Windows
+login. On Windows, startup is enabled when either registry root has an entry
+enabled in Task Manager.
+"""#
+        flag "-h --help" help="Print help" action=help builtin=#true
+    }
+}
+cmd cd hide=#true effect=read {
+    flag --shell-pid required=#true {
+        arg <SHELL_PID>
+    }
+    flag "-h --help" help="Print help" action=help builtin=#true
+}
+cmd clean help="Removes stopped/failed daemons from `pitchfork list`" effect=write {
+    alias c
+    long_help #"""
+Removes stopped/failed daemons from `pitchfork list`
+
+Cleans up the daemon list by removing entries for daemons that are no
+longer running. Does not affect running daemons or their configurations.
+
+Use this to clear out old entries after stopping daemons manually or
+after daemons have failed.
+
+Examples:
+
+    pitchfork clean                 Remove all stopped/failed entries
+    pitchfork clean my-worktree     Remove entries in one namespace
+    pitchfork clean --daemon api    Remove the local namespace's api entry
+    pitchfork clean --prune         Also forget projects whose directories disappeared
+
+With --prune, entries are removed when their working directory no longer
+exists: stopped daemon records, plus `[namespaces]` and `[slugs]` entries in
+the global config and external config files (`pitchfork config add`) that
+point at deleted paths. Namespaces with a running daemon are never touched.
+    pitchfork c                     Alias for 'clean'
+"""#
+    flag --daemon help="Only clean these daemons (repeatable; bare names use the current namespace)" var=#true {
+        arg <ID>
+    }
+    flag --prune help="Only clean registrations whose working directories no longer exist. Also prunes stale namespaces, slugs and config files from the global config"
+    flag "-h --help" help="Print help" action=help builtin=#true
+    arg "[NAMESPACE]..." help="Only clean daemon registrations in these namespaces"
+}
+cmd daemons help="List configured daemons from all merged config files." effect=read args_conflicts_with_subcommands=#true {
+    alias daemon
+    flag --json help="Output in JSON format"
+    flag "-h --help" help="Print help" action=help builtin=#true
+    cmd add help="Add a new daemon to pitchfork.toml" effect=write {
+        alias a
+        long_help #"""
+Add a new daemon to pitchfork.toml
+
+Creates a new daemon configuration section in the pitchfork.toml file.
+The daemon will be added to the nearest pitchfork.toml found in the
+filesystem hierarchy starting from the current directory.
+
+Examples:
+
+    pitchfork daemons add api bun run server
+                                     Add daemon using positional args
+    pitchfork daemons add api --run 'npm start'
+                                     Add daemon with explicit run command
+    pitchfork daemons add api -- bun run server
+                                     Add daemon with explicit args after --
+    pitchfork daemons add api --run 'npm start' --retry 3
+                                     Add with retry policy
+    pitchfork daemons add api --run 'npm start' --watch 'src/**/*.ts'
+                                     Add with file watching
+    pitchfork daemons add api --run 'npm start' --autostart --autostop
+                                     Add with auto start/stop hooks
+    pitchfork daemons add worker --run './worker' --depends api
+                                     Add with daemon dependency
+    pitchfork daemons add api --run 'npm start' --local
+                                   Add to pitchfork.local.toml instead
+    pitchfork daemons add api --run 'npm start' --global
+                                  Add to ~/.config/pitchfork/config.toml instead
+    pitchfork daemons add worker --run './worker' --cron-schedule '0 */5 * * * *' --cron-immediate
+                                  Schedule every five minutes, including a just-missed trigger
+
+"""#
+        flag --run help="Command to run (can also use positional args)" {
+            arg <RUN>
+        }
+        flag --retry help="Number of retry attempts on failure (use \\\"true\\\" for infinite)" {
+            arg <RETRY>
+        }
+        flag --watch help="Glob patterns to watch for changes (can be specified multiple times)" var=#true {
+            arg <WATCH>
+        }
+        flag --dir help="Working directory for the daemon" {
+            arg <DIR>
+        }
+        flag --env help="Environment variables in KEY=value format (can be specified multiple times)" var=#true {
+            arg <ENV>
+        }
+        flag --ready-delay help="Delay in seconds before considering daemon ready" {
+            arg <READY_DELAY>
+        }
+        flag --ready-output help="Regex pattern to match in output for readiness" {
+            arg <READY_OUTPUT>
+        }
+        flag --ready-http help="HTTP endpoint URL to poll for readiness" {
+            arg <READY_HTTP>
+        }
+        flag --ready-port help="TCP port to check for readiness (a number or Tera template)" {
+            arg <READY_PORT>
+        }
+        flag --ready-cmd help="Shell command to poll for readiness" {
+            arg <READY_CMD>
+        }
+        flag --health-cmd help="Shell command to poll for health (exit code 0 = healthy)" {
+            arg <HEALTH_CMD>
+        }
+        flag --health-http help="HTTP endpoint URL to poll for health" {
+            arg <HEALTH_HTTP>
+        }
+        flag --health-port help="TCP port to probe for health (connection success = healthy)" {
+            arg <HEALTH_PORT>
+        }
+        flag --expected-port help="Ports the daemon is expected to bind to (can be specified multiple times or comma-separated)" var=#true delimiter=, {
+            arg <EXPECTED_PORT>
+        }
+        flag --bump help="Automatically find an available port if the expected port is in use" value_optional=#true {
+            arg "[BUMP]" var_min=0 var_max=1 required=#false
+        }
+        flag --depends help="Daemon dependencies that must start first (can be specified multiple times)" var=#true {
+            arg <DEPENDS>
+        }
+        flag --boot-start help="Start this daemon automatically on system boot"
+        flag --autostart help="Autostart the daemon when entering the directory"
+        flag --autostop help="Autostop the daemon when leaving the directory"
+        flag --on-ready help="Command to run when daemon becomes ready" {
+            arg <ON_READY>
+        }
+        flag --on-fail help="Command to run when daemon fails" {
+            arg <ON_FAIL>
+        }
+        flag --on-retry help="Command to run before each retry attempt" {
+            arg <ON_RETRY>
+        }
+        flag --on-stop help="Command to run when the daemon is explicitly stopped by pitchfork" {
+            arg <ON_STOP>
+        }
+        flag --on-exit help="Command to run on any daemon termination (clean exit, crash, or stop)" {
+            arg <ON_EXIT>
+        }
+        flag --cron-schedule help="Cron schedule expression (6 fields: second minute hour day month weekday)" {
+            arg <CRON_SCHEDULE>
+        }
+        flag --cron-retrigger help="Cron retrigger behavior: finish, always, success, fail" {
+            arg <CRON_RETRIGGER>
+        }
+        flag --cron-immediate help="On the first cron check, include scheduled times from the previous 10 seconds"
+        flag --local help="Write to pitchfork.local.toml instead of pitchfork.toml"
+        flag --project help="Write to pitchfork.toml explicitly (default if no flag specified)"
+        flag --global help="Write to the user-level global config (~/.config/pitchfork/config.toml)"
+        flag "-h --help" help="Print help" action=help builtin=#true
+        arg <ID> help="ID of the daemon to add (e.g., \"api\" or \"namespace/api\")"
+        arg "[ARGS]..." help="Arguments to pass to the daemon (alternative to --run)" double_dash=automatic
+    }
+    cmd remove help="Remove a daemon from a pitchfork config file" effect=destructive {
+        alias rm
+        flag --local help="Remove from pitchfork.local.toml instead of pitchfork.toml"
+        flag --project help="Remove from pitchfork.toml explicitly (default if no flag specified)"
+        flag --global help="Remove from the user-level global config (~/.config/pitchfork/config.toml)"
+        flag "-h --help" help="Print help" action=help builtin=#true
+        arg <ID> help="The ID of the daemon to remove (e.g., \"api\" or \"namespace/api\")"
+    }
+}
+cmd completion help="Generate shell completions" effect=write {
+    flag --install help="Write the script where the shell looks for it instead of printing it"
+    flag --force help="With --install, replace a file that was not generated by usage" requires=--install
+    flag "-h --help" help="Print help" action=help builtin=#true
+    arg <SHELL> help="Shell to generate completions for" {
+        choices bash elvish fish nu nushell powershell pwsh zsh
+    }
+}
+cmd config help="Attach externally generated configuration to a project." effect=read args_conflicts_with_subcommands=#true {
+    use list
+    flag "-h --help" help="Print help" action=help builtin=#true
+    cmd add help="Register a configuration file for a project without copying it into the project." effect=write {
+        flag --dir {
+            arg <DIR>
+        }
+        flag --namespace {
+            arg <NAMESPACE>
+        }
+        flag --label help="Hostname label for the project, when the namespace is only an identifier" {
+            arg <LABEL>
+        }
+        flag "-h --help" help="Print help" action=help builtin=#true
+        arg <FILE>
+    }
+    cmd remove help="Detach a configuration file, including a file that no longer exists." effect=destructive {
+        alias rm
+        flag "-h --help" help="Print help" action=help builtin=#true
+        arg <FILE>
+    }
+    cmd list help="List registered and invocation-scoped configuration files." effect=read {
+        alias ls
+        flag --json
+        flag "-h --help" help="Print help" action=help builtin=#true
+    }
+}
+cmd disable help="Prevent a daemon from restarting" effect=write {
+    alias d
+    long_help #"""
+Prevent a daemon from restarting
+
+Disables a daemon to prevent it from being started automatically or manually.
+The daemon will remain disabled until `pitchfork enable` is called.
+Useful for temporarily stopping a service without removing it from config.
+
+Examples:
+
+    pitchfork disable api           Prevent daemon from starting
+    pitchfork d api                 Alias for 'disable'
+    pitchfork list                  Shows 'disabled' status in output
+"""#
+    flag "-h --help" help="Print help" action=help builtin=#true
+    arg <ID> help="Name of the daemon to disable"
+}
+cmd enable help="Allow a daemon to start" effect=write {
+    alias e
+    long_help #"""
+Allow a daemon to start
+
+Re-enables a previously disabled daemon, allowing it to be started manually
+or automatically. Use this after `pitchfork disable` to restore normal
+operation.
+
+Examples:
+
+    pitchfork enable api            Enable a disabled daemon
+    pitchfork e api                 Alias for 'enable'
+"""#
+    flag "-h --help" help="Print help" action=help builtin=#true
+    arg <ID> help="Name of the daemon to enable"
+}
+cmd interrupt help="Sends Ctrl+C to the console of a daemon being stopped (Windows)" hide=#true effect=write {
+    long_help #"""
+Sends Ctrl+C to the console of a daemon being stopped (Windows)
+
+Run by the supervisor to stop a daemon whose `stop_signal` is SIGINT, since
+Windows interrupts console programs with Ctrl+C rather than a signal.
+Raising Ctrl+C means attaching to the daemon's console, which cannot be done
+from inside the supervisor, so it is done here. Exits with status 3, sending
+nothing, when the daemon shares the supervisor's console.
+"""#
+    flag --pid help="Process whose console receives Ctrl+C" required=#true {
+        arg <PID>
+    }
+    flag --supervisor-pid help="The supervisor's process, whose console is never interrupted" required=#true {
+        arg <SUPERVISOR_PID>
+    }
+    flag "-h --help" help="Print help" action=help builtin=#true
+}
+cmd list help="List all daemons" effect=read {
+    alias ls
+    long_help #"""
+List all daemons
+
+Displays a table of all tracked daemons with their PIDs, status,
+whether they are disabled, and any error messages.
+
+This command shows both:
+- Active daemons (currently running or stopped)
+- Available daemons (defined in config but not yet started)
+
+Example:
+
+    pitchfork list
+    pitchfork ls                    Alias for 'list'
+    pitchfork list --hide-header    Output without column headers
+    pitchfork list --status running  Show only running daemons
+    pitchfork ls --status available --status stopped
+                                    Show daemons that are available OR stopped
+    pitchfork list --namespace frontend
+                                    Show only daemons in the 'frontend' namespace
+    pitchfork list --project        Show only the current project's daemons
+
+Output:
+
+    Name    Status
+    api     running    https://api.localhost
+    worker  available
+    db      errored    exit code 127
+"""#
+    flag --hide-header help="Hide the table header row"
+    flag --json help="Output in JSON format"
+    flag --status help="Filter daemons by status (repeatable for OR logic)" var=#true {
+        long_help #"""
+Filter daemons by status (repeatable for OR logic)
+
+Values: running, stopped, waiting, stopping, restarting, failed, errored, completed, available, disabled
+"""#
+        arg <STATUS> {
+            choices {
+                choice running
+                choice stopped
+                choice waiting
+                choice stopping
+                choice restarting
+                choice failed
+                choice errored
+                choice completed
+                choice available
+                choice disabled
+            }
+        }
+    }
+    flag --namespace help="Only show daemons in this namespace (repeatable for OR logic)" var=#true {
+        arg <NAMESPACE>
+    }
+    flag --project help="Only show daemons in the current project's namespace" {
+        long_help #"""
+Only show daemons in the current project's namespace
+
+The namespace is resolved from the current directory the same way short daemon IDs are: the nearest config file's namespace, falling back to 'global' when no config file is found.
+"""#
+    }
+    flag "-h --help" help="Print help" action=help builtin=#true
+}
+cmd log-sink help="Reads a daemon's output on stdin and writes it to the log store" hide=#true effect=write {
+    long_help #"""
+Reads a daemon's output on stdin and writes it to the log store
+
+Spawned by the supervisor as a sibling of the daemon, holding the read end
+of the daemon's output pipe. Keeping the reader in its own process is what
+makes logging survive a supervisor crash: the pipe still has a reader, so
+the daemon is neither killed by SIGPIPE nor blocked, and no output is lost.
+Exits when the pipe reaches end of file, which happens once the daemon and
+every descendant holding the write end have gone.
+"""#
+    flag --daemon-id help="Qualified id of the daemon whose output this is" required=#true {
+        arg <DAEMON_ID>
+    }
+    flag --log-format help="Log format to parse lines with (`json`, `logfmt`, `auto`, or `text`)" default=text {
+        arg <LOG_FORMAT>
+    }
+    flag --ready-pattern help="Regex whose first match means the daemon is ready" {
+        long_help #"""
+Regex whose first match means the daemon is ready
+
+Set for a daemon configured with `ready_output`. The supervisor cannot match it itself — this process holds the output — so the match is reported back over IPC.
+"""#
+        arg <READY_PATTERN>
+    }
+    flag --relay-token help="Token identifying the start attempt this sink belongs to" default="0" {
+        long_help #"""
+Token identifying the start attempt this sink belongs to
+
+Quoted back when reporting a match. The supervisor drops reports whose token is no longer current, so a sink still draining a failed attempt cannot mark that daemon's retry ready.
+"""#
+        arg <RELAY_TOKEN>
+    }
+    flag --report-output help="Report lines so the supervisor can fire the daemon's `on_output` hook" {
+        long_help #"""
+Report lines so the supervisor can fire the daemon's `on_output` hook
+
+Without `--output-filter` or `--output-regex` every line qualifies, which is what a hook with no pattern asks for.
+"""#
+    }
+    flag --output-filter help="Only report lines containing this substring" {
+        arg <OUTPUT_FILTER>
+    }
+    flag --output-regex help="Only report lines matching this regex" {
+        arg <OUTPUT_REGEX>
+    }
+    flag --output-debounce-ms help="Shortest gap between reported lines, in milliseconds" default="1000" {
+        arg <OUTPUT_DEBOUNCE_MS>
+    }
+    flag "-h --help" help="Print help" action=help builtin=#true
+}
+cmd logs help="Displays logs for daemon(s)" effect=read {
+    alias l
+    long_help #"""
+Displays logs for daemon(s)
+
+Shows logs from managed daemons. Logs are stored in the pitchfork logs directory
+and include timestamps for filtering.
+
+Examples:
+
+    pitchfork logs api              Show all logs for 'api' (paged if needed)
+    pitchfork logs api worker       Show logs for multiple daemons
+    pitchfork logs                  Show logs for all daemons
+    pitchfork logs api -n 50        Show last 50 lines
+    pitchfork logs api --follow     Follow logs in real-time
+    pitchfork logs api --since '2024-01-15 10:00:00'
+                                    Show logs since a specific time (forward)
+    pitchfork logs api --since '10:30:00'
+                                    Show logs since 10:30:00 today
+    pitchfork logs api --since '10:30' --until '12:00'
+                                    Show logs since 10:30:00 until 12:00:00 today
+    pitchfork logs api --since 5min Show logs from last 5 minutes
+    pitchfork logs api --raw        Output raw log lines without formatting
+    pitchfork logs api --raw -n 100 Output last 100 raw log lines
+    pitchfork logs api --clear      Delete logs for 'api'
+    pitchfork logs --clear          Delete logs for all daemons
+"""#
+    flag "-c --clear" help="Delete logs" effect=destructive
+    flag -n help="Show last N lines of logs" {
+        long_help #"""
+Show last N lines of logs
+
+With --since/--until, shows the last N matching lines in that time range. Without this option, all logs are shown.
+"""#
+        arg <N>
+    }
+    flag "-t -f --tail --follow" help="Show logs in real-time"
+    flag "-s --since" help="Show logs from this time" {
+        long_help #"""
+Show logs from this time
+
+Supports multiple formats: - Full datetime: "YYYY-MM-DD HH:MM:SS" or "YYYY-MM-DD HH:MM" - Time only: "HH:MM:SS" or "HH:MM" (uses today's date) - Relative time: "5min", "2h", "1d" (e.g., last 5 minutes)
+"""#
+        arg <SINCE>
+    }
+    flag "-u --until" help="Show logs until this time" {
+        long_help #"""
+Show logs until this time
+
+Supports multiple formats: - Full datetime: "YYYY-MM-DD HH:MM:SS" or "YYYY-MM-DD HH:MM" - Time only: "HH:MM:SS" or "HH:MM" (uses today's date)
+"""#
+        arg <UNTIL>
+    }
+    flag --no-pager help="Disable pager even in interactive terminal"
+    flag --raw help="Output raw log lines without color or formatting"
+    flag --json help="Output in JSON format" {
+        conflicts --raw --tail
+    }
+    flag --grep help="Filter logs by case-insensitive substring (can be repeated)" var=#true {
+        long_help #"""
+Filter logs by case-insensitive substring (can be repeated)
+
+Multiple --grep options are combined with OR.
+"""#
+        arg <GREP>
+    }
+    flag --regex help="Filter logs by regular expression" {
+        arg <REGEX>
+    }
+    flag --case-sensitive help="Make --grep matching case-sensitive"
+    flag --level help="Filter by minimum log level (error, warn, info, debug, trace)" {
+        long_help #"""
+Filter by minimum log level (error, warn, info, debug, trace)
+
+Shows entries at or above the given severity. For example, `--level warn` shows warn and error. Only effective for daemons with log_format json or logfmt.
+"""#
+        arg <LEVEL>
+    }
+    flag --field help="Filter by structured field value (KEY=VALUE, can be repeated)" var=#true {
+        long_help #"""
+Filter by structured field value (KEY=VALUE, can be repeated)
+
+Extracts the value from fields_json using json_extract($.KEY). Multiple --field options are combined with AND.
+"""#
+        arg "<KEY=VALUE>"
+    }
+    flag --jq help="Filter log entries with a jq expression" {
+        long_help #"""
+Filter log entries with a jq expression
+
+Each log entry is serialized as a JSON object with fields: timestamp, daemon_id, message, level, msg, logger, fields. Entries for which the expression produces a truthy value are shown.
+"""#
+        arg <EXPR>
+    }
+    flag --no-timestamp help="Omit timestamps from log output"
+    flag "-h --help" help="Print help" action=help builtin=#true
+    arg "[ID]..." help="Show only logs for the specified daemon(s)"
+}
+cmd mcp help="Runs a Model Context Protocol (MCP) server over stdin/stdout" {
+    long_help #"""
+Runs a Model Context Protocol (MCP) server over stdin/stdout
+
+This command starts an MCP server that exposes pitchfork daemon management
+to AI assistants (Claude, Cursor, etc.) over stdin/stdout using JSON-RPC.
+
+Typically used as a subprocess by an MCP-aware AI agent.
+
+By default every daemon across all projects is exposed. Pass --local to
+expose only the daemons of the project in the current directory.
+
+Examples:
+
+    # In claude_desktop_config.json or similar:
+    {
+        "mcpServers": {
+            "pitchfork": {
+                "command": "pitchfork",
+                "args": ["mcp"]
+            }
+        }
+    }
+
+    # Expose only the current project's daemons (e.g. per worktree):
+    {
+        "mcpServers": {
+            "pitchfork": {
+                "command": "pitchfork",
+                "args": ["mcp", "--local"]
+            }
+        }
+    }
+
+Tools provided:
+
+    pitchfork_status    List all daemons and their state
+    pitchfork_start     Start a named daemon
+    pitchfork_stop      Stop a named daemon
+    pitchfork_restart   Restart a named daemon
+    pitchfork_logs      Return recent log output for a daemon
+"""#
+    flag "-l --local --project" help="Only expose daemons from the current project" {
+        long_help #"""
+Only expose daemons from the current project
+
+The project is resolved from the current directory the same way short daemon IDs are: the nearest config file's namespace, falling back to 'global' when no config file is found. Tools refuse daemons outside it.
+"""#
+    }
+    flag "-h --help" help="Print help" action=help builtin=#true
+}
+cmd proxy help="Manage the pitchfork reverse proxy" effect=read subcommand_required=#true {
+    long_help #"""
+Manage the pitchfork reverse proxy
+
+The reverse proxy routes requests from stable URLs to the daemon's actual
+listening port. Every daemon with a `port` gets a hostname automatically,
+built from the daemon, worktree and project names plus the configured TLD:
+
+    https://api.myproject.localhost
+    https://api.fix-login.myproject.localhost
+
+Slugs are the older mechanism and still work. They are defined in the global
+config (~/.config/pitchfork/config.toml) under [slugs], each mapping to a
+project directory and daemon name, and are resolved before hostnames.
+
+Enable the proxy in your pitchfork.toml or settings:
+
+    [settings.proxy]
+    enable = true
+
+Subcommands:
+
+    setup     Point this machine's DNS, trust store and ports at the proxy
+    doctor    Check everything a proxy URL needs in order to work
+    trust     Install the proxy's TLS certificate into the system trust store
+    untrust   Remove the proxy's TLS certificate from the system trust store
+    add       Add a slug mapping to the global config (legacy)
+    remove    Remove a slug mapping from the global config (legacy)
+    status    Show hostnames and registered slugs with their current state
+"""#
+    flag "-h --help" help="Print help" action=help builtin=#true
+    cmd setup help="Configure local proxy DNS, HTTPS trust, and standard ports" effect=write {
+        long_help #"""
+Configure local proxy DNS, HTTPS trust, and standard ports
+
+Configure hostname resolution, HTTPS certificate trust, and access through
+port 443 (or 80 for HTTP). Prints a plan and asks for confirmation before
+applying changes. Use `--dry-run` to preview the plan without applying it.
+
+The supervisor can run as your normal user. Setup uses sudo for system DNS
+files, Linux CA trust, and port redirects or Linux bind capabilities. On
+macOS, choose an unprivileged `proxy.port`, such as 8443, for the redirect.
+Linux can also grant permission to bind the default port, 443, directly.
+
+With `--pac`, applications that honor proxy settings use pitchfork's proxy
+auto-config file instead of system DNS. This skips DNS changes and port
+redirects. Use an unprivileged listener port to avoid bind privileges;
+Linux still needs sudo for CA trust if the CA is not already trusted.
+macOS may request authorization for keychain or network settings changes.
+
+Use `--undo` to reverse setup using its saved configuration records, even
+after proxy settings change. Files and proxy settings are checked for
+pitchfork ownership before removal.
+
+Example:
+
+```text
+pitchfork proxy setup --dry-run
+pitchfork proxy setup
+pitchfork proxy doctor
+pitchfork proxy setup --undo
+```
+"""#
+        flag --pac help="Configure a proxy auto-config (PAC) file instead of the system resolver"
+        flag --undo help="Remove recorded setup resources and restore saved proxy settings"
+        flag "-y --yes" help="Apply without asking for confirmation"
+        flag --dry-run help="Print the plan and exit without changing anything"
+        flag "-h --help" help="Print help" action=help builtin=#true
+    }
+    cmd doctor help="Diagnose proxy connectivity, hostname resolution, and HTTPS trust" effect=read {
+        long_help #"""
+Diagnose proxy connectivity, hostname resolution, and HTTPS trust
+
+Prints one line per check: the proxy listener, the loopback DNS resolver,
+whether a random name under your TLD resolves through the system resolver,
+certificate trust, and whether the standard port reaches the proxy. When
+system proxy settings use pitchfork's PAC URL, checks PAC availability
+instead of requiring system DNS resolution.
+
+Exits with a nonzero status if any check fails. Warnings alone do not fail
+the command.
+
+Example:
+
+```text
+pitchfork proxy doctor
+```
+"""#
+        flag "-h --help" help="Print help" action=help builtin=#true
+    }
+    cmd trust help="Install the proxy CA certificate into the system trust store" effect=write {
+        long_help #"""
+Install the proxy CA certificate into the system trust store
+
+This command installs pitchfork's generated CA certificate into your
+system's trust store so that browsers and tools trust HTTPS proxy URLs
+without certificate warnings.
+
+On macOS, this installs the certificate into the current user's login
+keychain. No `sudo` required.
+
+On Linux, the appropriate CA certificate directory and update command are
+detected automatically based on the running distribution:
+  - Debian/Ubuntu: /usr/local/share/ca-certificates/ + update-ca-certificates
+  - RHEL/Fedora/CentOS: /etc/pki/ca-trust/source/anchors/ + update-ca-trust
+  - Arch Linux: /etc/ca-certificates/trust-source/anchors/ + trust extract-compat
+  - openSUSE: /etc/pki/trust/anchors/ + update-ca-certificates
+
+Requires sudo on Linux.
+
+Example:
+
+```text
+pitchfork proxy trust
+sudo pitchfork proxy trust    # Linux only
+```
+"""#
+        flag --cert help="Path to the certificate file to trust (defaults to pitchfork's generated CA)" {
+            arg <CERT>
+        }
+        flag "-h --help" help="Print help" action=help builtin=#true
+    }
+    cmd untrust help="Remove the proxy CA certificate from the system trust store" effect=write {
+        long_help #"""
+Remove the proxy CA certificate from the system trust store
+
+Removes the pitchfork CA certificate that was previously installed by
+`pitchfork proxy trust` or auto-trust.
+
+On macOS, removes the certificate from the login keychain and system keychain.
+On Linux, removes the certificate from the distro-specific CA directory
+and runs the appropriate update command.
+
+Example:
+
+```text
+pitchfork proxy untrust
+sudo pitchfork proxy untrust    # Linux only
+```
+"""#
+        flag --cert help="Path to the certificate file (defaults to pitchfork's generated CA)" {
+            arg <CERT>
+        }
+        flag "-h --help" help="Print help" action=help builtin=#true
+    }
+    cmd status help="Show hostnames and registered slugs with their current state" effect=read {
+        long_help #"""
+Show hostnames and registered slugs with their current state
+
+Displays the proxy configuration, the automatic hostnames grouped by project
+and worktree, and any slugs from the global config with their project
+directory, daemon name, and current status (running/stopped, port).
+"""#
+        flag --json help="Output in JSON format"
+        flag "-h --help" help="Print help" action=help builtin=#true
+    }
+    cmd add help="Add a slug mapping to the global config (legacy)" effect=write {
+        long_help #"""
+Add a slug mapping to the global config (legacy)
+
+Registers a slug in ~/.config/pitchfork/config.toml that maps to a project
+directory and daemon name. The proxy resolves slugs before the automatic
+per-daemon hostnames, such as api.myproject.localhost, which need no
+registration.
+
+If --dir is not specified, uses the current directory.
+If --daemon is not specified, defaults to the slug name.
+
+Example:
+
+```text
+pitchfork proxy add api
+pitchfork proxy add api --daemon server
+pitchfork proxy add api --dir /home/user/my-api --daemon server
+```
+"""#
+        flag --dir help="Project directory (defaults to current directory)" {
+            arg <DIR>
+        }
+        flag --daemon help="Daemon name within the project (defaults to slug name)" {
+            arg <DAEMON>
+        }
+        flag --namespace help="Namespace to associate with the slug. If not provided, derived from the project directory." {
+            arg <NAMESPACE>
+        }
+        flag "-h --help" help="Print help" action=help builtin=#true
+        arg <SLUG> help="The slug name (used in proxy URLs, e.g. api → api.localhost)"
+    }
+    cmd remove help="Remove a slug mapping from the global config" effect=destructive {
+        alias rm
+        long_help #"""
+Remove a slug mapping from the global config
+
+Example:
+
+```text
+pitchfork proxy remove api
+```
+"""#
+        flag "-h --help" help="Print help" action=help builtin=#true
+        arg <SLUG> help="The slug name to remove"
+    }
+}
+cmd project help="Project session management for IDE and workspace integrations." effect=read subcommand_required=#true {
+    flag "-h --help" help="Print help" action=help builtin=#true
+    cmd enter help="Enter (or replace) a project session tied to a host process." effect=write {
+        long_help #"""
+Enter (or replace) a project session tied to a host process.
+
+The host PID is required and is used by the supervisor to revoke the session automatically when the process dies (with a title match to guard against PID reuse).
+
+On Windows, automatic revocation when the host process exits is not available (Git Bash PIDs are invisible to the process table); sessions must be ended with an explicit `project leave`.
+"""#
+        flag --pid help="Host process PID that owns the session. Required." required=#true {
+            arg <PID>
+        }
+        flag --directory help="Project directory to associate with the session. Defaults to the current working directory and is canonicalized before tracking." {
+            arg <DIRECTORY>
+        }
+        flag "-h --help" help="Print help" action=help builtin=#true
+    }
+    cmd leave help="Leave a project session and evaluate its directory for autostop." effect=write {
+        flag --pid help="Host process PID that owns the session." required=#true {
+            arg <PID>
+        }
+        flag --directory help="Project directory the session was entered with. Defaults to the current working directory and is canonicalized before lookup. Must match the directory used at enter time." {
+            arg <DIRECTORY>
+        }
+        flag "-h --help" help="Print help" action=help builtin=#true
+    }
+    cmd list help="List tracked project sessions." effect=read {
+        long_help #"""
+List tracked project sessions
+
+Displays a table of active project sessions with their host PID, directory,
+liveness status, and recorded process title.
+
+Example:
+
+    pitchfork project list
+    pitchfork project list --json
+"""#
+        flag --json help="Output in JSON format"
+        flag "-h --help" help="Print help" action=help builtin=#true
+    }
+}
+cmd restart help="Restarts a daemon (stops then starts it)" {
+    long_help #"""
+Restarts a daemon (stops then starts it)
+
+Equivalent to `start --force` - stops the daemon with its configured signal, then starts it again
+from the pitchfork.toml configuration with dependency resolution.
+
+Examples:
+
+    pitchfork restart api           Restart a single daemon
+    pitchfork restart api worker    Restart multiple daemons
+    pitchfork restart --group backend Restart all daemons in the 'backend' group
+    pitchfork restart --all         Restart all running daemons
+    pitchfork restart -l            Restart all local daemons in pitchfork.toml
+    pitchfork restart -g            Restart all global daemons in config.toml
+    pitchfork restart api --delay 5 Wait 5 seconds for daemon to be ready
+"""#
+    flag --group help="Restart all daemons in the named group" {
+        conflicts --local --global --all
+        arg <GROUP>
+    }
+    flag "-a --all" help="Restart all running daemons" {
+        conflicts --local --global
+    }
+    flag "-l --local --all-local" help="Restart all local daemons in pitchfork.toml" {
+        conflicts --all --global
+    }
+    flag "-g --global --all-global" help="Restart all global daemons in ~/.config/pitchfork/config.toml and /etc/pitchfork/config.toml" {
+        conflicts --local --all
+    }
+    flag --delay help="Delay in seconds before considering daemon ready (default: 3 seconds)" {
+        arg <DELAY>
+    }
+    flag --output help="Wait until output matches this regex pattern before considering daemon ready" {
+        arg <OUTPUT>
+    }
+    flag --http help="Wait until HTTP endpoint returns 2xx status before considering daemon ready" {
+        arg <HTTP>
+    }
+    flag --port help="Wait until TCP port is listening before considering daemon ready" {
+        arg <PORT>
+    }
+    flag --cmd help="Shell command to poll for readiness (exit code 0 = ready)" {
+        arg <CMD>
+    }
+    flag --health-cmd help="Shell command to poll for health (exit code 0 = healthy)" {
+        arg <HEALTH_CMD>
+    }
+    flag --health-http help="HTTP endpoint URL to poll for health" {
+        arg <HEALTH_HTTP>
+    }
+    flag --health-port help="TCP port to probe for health (connection success = healthy)" {
+        arg <HEALTH_PORT>
+    }
+    flag "-q --quiet" help="Suppress startup log output"
+    flag "-h --help" help="Print help" action=help builtin=#true
+    arg "[ID]..." help="ID of the daemon(s) to restart" {
+        conflicts --local --global --all
+    }
+}
+cmd run help="Runs a one-off daemon" {
+    alias r
+    long_help #"""
+Runs a one-off daemon
+
+Runs a command as a managed daemon without needing a pitchfork.toml.
+The daemon is tracked by pitchfork and can be monitored with `pitchfork status`.
+
+Examples:
+
+    pitchfork run api -- npm run dev
+                                  Run npm as daemon named 'api'
+    pitchfork run api -f -- npm run dev
+                                  Force restart if 'api' is running
+    pitchfork run api --retry 3 -- ./server
+                                  Restart up to 3 times on failure
+    pitchfork run api -d 5 -- ./server
+                                  Wait 5 seconds for ready check
+    pitchfork run api -o 'Listening' -- ./server
+                                  Wait for output pattern before ready
+    pitchfork run api --http http://localhost:8080/health -- ./server
+                                  Wait for HTTP endpoint to return 2xx
+    pitchfork run api --port 8080 -- ./server
+                                  Wait for TCP port to be listening
+"""#
+    flag "-f --force" help="Stop the daemon if it is already running"
+    flag --retry help="Number of times to retry on error exit" default="0" {
+        arg <RETRY>
+    }
+    flag "-d --delay" help="Delay in seconds before considering daemon ready (default: 3 seconds)" {
+        arg <DELAY>
+    }
+    flag "-o --output" help="Wait until output matches this regex pattern before considering daemon ready" {
+        arg <OUTPUT>
+    }
+    flag --http help="Wait until HTTP endpoint returns 2xx status before considering daemon ready" {
+        arg <HTTP>
+    }
+    flag --port help="Wait until TCP port is listening before considering daemon ready" {
+        arg <PORT>
+    }
+    flag --expected-port help="Port(s) the daemon is expected to bind to (can be specified multiple times or comma-separated)" var=#true delimiter=, {
+        arg <EXPECTED_PORT>
+    }
+    flag --bump help="Automatically find an available port if the expected port is in use" value_optional=#true {
+        arg "[BUMP]" var_min=0 var_max=1 required=#false
+    }
+    flag --cmd help="Shell command to poll for readiness (exit code 0 = ready)" {
+        arg <CMD>
+    }
+    flag --health-cmd help="Shell command to poll for health (exit code 0 = healthy)" {
+        arg <HEALTH_CMD>
+    }
+    flag --health-http help="HTTP endpoint URL to poll for health" {
+        arg <HEALTH_HTTP>
+    }
+    flag --health-port help="TCP port to probe for health (connection success = healthy)" {
+        arg <HEALTH_PORT>
+    }
+    flag "-q --quiet" help="Suppress startup log output"
+    flag "-h --help" help="Print help" action=help builtin=#true
+    arg <ID> help="Name of the daemon to run"
+    arg "[RUN]..." help="Command and arguments to run (after --)" double_dash=required
+}
+cmd schema help="Generate JSON Schema for pitchfork.toml configuration" hide=#true effect=read {
+    flag "-h --help" help="Print help" action=help builtin=#true
+}
+cmd shell-exec help="Execute a shell script after mise has activated the daemon environment." hide=#true {
+    long_help #"""
+Execute a shell script after mise has activated the daemon environment.
+
+This bridge preserves cmd.exe's raw command line on mise versions without native cmd forwarding. It inherits the daemon's console and stdio, and returns the shell's exit code.
+"""#
+    flag "-h --help" help="Print help" action=help builtin=#true
+    arg "[COMMAND]..." help="Shell, shell options, and the script as the last argument" double_dash=required
+}
+cmd settings help="View and modify pitchfork settings" effect=read args_conflicts_with_subcommands=#true {
+    alias setting
+    long_help #"""
+View and modify pitchfork settings
+
+Settings can be configured in multiple ways (in order of precedence):
+1. Environment variables (highest priority)
+2. Project-level pitchfork.toml or pitchfork.local.toml in [settings] section
+3. User-level ~/.config/pitchfork/config.toml in [settings] section
+4. System-level /etc/pitchfork/config.toml in [settings] section
+5. Built-in defaults (lowest priority)
+
+Subcommands:
+
+    list     List all available settings with types and defaults
+    get      Get the current value of a setting
+    set      Set a setting value in a config file
+    explain  Show where a setting's value came from
+
+Examples:
+
+    pitchfork settings                            Show all current settings
+    pitchfork settings list                       List all available settings
+    pitchfork settings get general.log_level      Get a specific setting
+    pitchfork settings explain general.log_level  Show what set it
+    pitchfork settings set general.log_level debug
+    pitchfork settings set web.auto_start true --global
+    pitchfork settings set supervisor.stop_timeout 10s --local
+    pitchfork settings set supervisor.stop_timeout 10s --project
+"""#
+    flag --json help="Output in JSON format"
+    flag "-h --help" help="Print help" action=help builtin=#true
+    cmd list help="List all available settings with types and defaults" effect=read {
+        alias ls
+        flag --group help="Only show settings in a specific group (e.g., \"general\", \"web\", \"supervisor\")" {
+            arg <GROUP>
+        }
+        flag --json help="Output in JSON format"
+        flag "-h --help" help="Print help" action=help builtin=#true
+    }
+    cmd get help="Get the current value of a setting" effect=read {
+        flag --json help="Output in JSON format"
+        flag "-h --help" help="Print help" action=help builtin=#true
+        arg <KEY> help="Setting key in dot notation (e.g., general.log_level, web.auto_start)"
+    }
+    cmd set help="Set a setting value in a config file" effect=write {
+        flag --global help="Write to the user-level global config (~/.config/pitchfork/config.toml)"
+        flag --local help="Write to the project-level pitchfork.local.toml (overrides pitchfork.toml)"
+        flag --project help="Write to the project-level pitchfork.toml (default if no flag specified)"
+        flag "-h --help" help="Print help" action=help builtin=#true
+        arg <KEY> help="Setting key in dot notation (e.g., general.log_level, web.auto_start)"
+        arg <VALUE> help="Value to set (type must match the setting: string, integer, boolean, or duration)"
+    }
+    cmd explain help="Show where a setting's value came from" effect=read {
+        alias why
+        long_help #"""
+Show where a setting's value came from
+
+Names the exact place that won — the variable, or the file and the key
+inside it — along with everything else that was considered and every other
+way the setting can be reached.
+"""#
+        flag "-h --help" help="Print help" action=help builtin=#true
+        arg <KEY> help="Setting key in dot notation (e.g., general.log_level, web.auto_start)"
+    }
+}
+cmd sponsors help="Show the companies sponsoring pitchfork and the jdx.dev open source tools" effect=read {
+    flag "-h --help" help="Print help" action=help builtin=#true
+}
+cmd start help="Starts a daemon from a pitchfork.toml file" {
+    alias s
+    long_help #"""
+Starts a daemon from a pitchfork.toml file
+
+Daemons are defined in pitchfork.toml with a `[daemons.<name>]` section.
+The command waits for the daemon to be ready before returning.
+
+Examples:
+
+    pitchfork start api           Start a single daemon
+    pitchfork start api worker    Start multiple daemons
+    pitchfork start --group backend Start all daemons in the 'backend' group
+    pitchfork start -l            Start all local daemons in pitchfork.toml
+    pitchfork start -g            Start all global daemons in config.toml
+    pitchfork start -a            Start all daemons (local and global)
+    pitchfork start api -f        Restart daemon if already running
+    pitchfork start api --delay 5 Wait 5 seconds for daemon to be ready
+    pitchfork start api --output 'Listening on'
+                                  Wait for output pattern before ready
+    pitchfork start api --http http://localhost:8080/health
+                                  Wait for HTTP endpoint to return 2xx
+    pitchfork start api --port 8080
+                                  Wait for TCP port to be listening
+"""#
+    flag --group help="Start all daemons in the named group" {
+        conflicts --local --global --all
+        arg <GROUP>
+    }
+    flag "-l --local --all-local" help="Start all local daemons in pitchfork.toml" {
+        conflicts --all --global
+    }
+    flag "-g --global --all-global" help="Start all global daemons in ~/.config/pitchfork/config.toml and /etc/pitchfork/config.toml" {
+        conflicts --local --all
+    }
+    flag "-a --all" help="Start all daemons (both local and global)" {
+        conflicts --local --global
+    }
+    flag --shell-pid hide=#true {
+        arg <SHELL_PID>
+    }
+    flag --on-directory-enter help="Set by the shell hook and project sessions: this start came from entering a directory, so a completed oneshot is left alone rather than re-run, at any level of the dependency graph." hide=#true
+    flag "-f --force" help="Stop the daemon if it is already running"
+    flag --delay help="Delay in seconds before considering daemon ready (default: 3 seconds)" {
+        arg <DELAY>
+    }
+    flag --output help="Wait until output matches this regex pattern before considering daemon ready" {
+        arg <OUTPUT>
+    }
+    flag --http help="Wait until HTTP endpoint returns 2xx status before considering daemon ready" {
+        arg <HTTP>
+    }
+    flag --port help="Wait until TCP port is listening before considering daemon ready" {
+        arg <PORT>
+    }
+    flag --cmd help="Shell command to poll for readiness (exit code 0 = ready)" {
+        arg <CMD>
+    }
+    flag --health-cmd help="Shell command to poll for health (exit code 0 = healthy)" {
+        arg <HEALTH_CMD>
+    }
+    flag --health-http help="HTTP endpoint URL to poll for health" {
+        arg <HEALTH_HTTP>
+    }
+    flag --health-port help="TCP port to probe for health (connection success = healthy)" {
+        arg <HEALTH_PORT>
+    }
+    flag --expected-port help="Ports the daemon is expected to bind to (can be specified multiple times or comma-separated)" var=#true delimiter=, {
+        arg <EXPECTED_PORT>
+    }
+    flag --bump help="Automatically find an available port if the expected port is in use" value_optional=#true {
+        arg "[BUMP]" var_min=0 var_max=1 required=#false
+    }
+    flag "-q --quiet" help="Suppress startup log output"
+    flag "-h --help" help="Print help" action=help builtin=#true
+    arg "[ID]..." help="ID of the daemon(s) in pitchfork.toml to start" {
+        conflicts --local --global --all
+    }
+}
+cmd status help="Display the status of a daemon" effect=read {
+    alias stat
+    long_help #"""
+Display the status of a daemon
+
+Shows detailed information about a single daemon including its PID and
+current status (running, stopped, failed, etc.).
+
+Example:
+
+    pitchfork status api
+
+Output:
+
+    Name: api
+    PID: 12345
+    Status: running
+"""#
+    flag --json help="Output in JSON format"
+    flag "-h --help" help="Print help" action=help builtin=#true
+    arg <ID> help="Name of the daemon to check"
+}
+cmd stop help="Sends a stop signal to a daemon" effect=write {
+    alias kill
+    long_help #"""
+Sends a stop signal to a daemon
+
+Uses a graceful shutdown strategy:
+1. Send the configured stop signal (SIGTERM by default) to the process group
+   and wait for stop_signal.timeout or supervisor.stop_timeout (default: 5s)
+2. If still running, send SIGKILL to force termination
+
+Most processes exit promptly after the first signal. The escalation
+ensures stubborn processes are eventually terminated while giving well-behaved
+processes time to clean up resources.
+
+--all stops daemons of every project, not only the current one. If that includes
+daemons outside this project's config, they are listed and --all asks for
+confirmation. Without an interactive terminal (scripts, CI, coding agents) it
+refuses instead, unless --force is given. Use --local to stop only this
+project's daemons.
+
+When using --all/--local/--global, daemons are stopped in reverse dependency order:
+dependents are stopped before the daemons they depend on.
+
+If the supervisor is not running, there is nothing to stop: the command warns
+and exits 0, so cleanup scripts can call it unconditionally. It does not start
+the supervisor. If a supervisor that crashed left daemon processes behind, it
+fails instead, naming them: start the supervisor, which takes over or cleans
+up what a crashed supervisor left, and stop them again.
+
+Examples:
+
+    pitchfork stop api           Stop a single daemon
+    pitchfork stop api worker    Stop multiple daemons
+    pitchfork stop --group backend Stop all daemons in the 'backend' group
+    pitchfork stop --all         Stop all running daemons in dependency order
+    pitchfork stop --all -f      Same, without confirming daemons outside this project
+    pitchfork stop -l            Stop all local daemons in pitchfork.toml
+    pitchfork stop -g            Stop all global daemons in config.toml
+    pitchfork kill api           Same as 'stop' (alias)
+"""#
+    flag --group help="Stop all daemons in the named group" {
+        conflicts --local --global --all
+        arg <GROUP>
+    }
+    flag "-a --all" help="Stop all running daemons (in reverse dependency order)" {
+        conflicts --local --global
+    }
+    flag "-f --force" help="Do not ask before stopping daemons outside this project with --all" requires=--all
+    flag "-l --local --all-local" help="Stop all local daemons in pitchfork.toml" {
+        conflicts --all --global
+    }
+    flag "-g --global --all-global" help="Stop all global daemons in ~/.config/pitchfork/config.toml and /etc/pitchfork/config.toml" {
+        conflicts --local --all
+    }
+    flag "-h --help" help="Print help" action=help builtin=#true
+    arg "[ID]..." help="The name of the daemon(s) to stop" {
+        conflicts --local --global --all
+    }
+}
+cmd supervisor help="Start, stop, and check the status of the pitchfork supervisor daemon" effect=read subcommand_required=#true {
+    alias sup
+    flag "-h --help" help="Print help" action=help builtin=#true
+    cmd run help="Runs the internal pitchfork daemon in the foreground" {
+        flag "-f --force" help="kill existing daemon"
+        flag --boot help="run as boot start (auto-start boot_start daemons)"
+        flag --container help="Enable container/PID1 mode (reap zombies, forward signals)" env=PITCHFORK_CONTAINER
+        flag --web-port help="Enable web UI on specified port (tries up to 10 ports if in use)" env=PITCHFORK_WEB_PORT {
+            arg <WEB_PORT>
+        }
+        flag --web-path help="Serve web UI under a path prefix (e.g. \"ps\" serves at /ps/)" env=PITCHFORK_WEB_PATH {
+            arg <WEB_PATH>
+        }
+        flag --invoking-user help="Run as root on behalf of this user, as if started with sudo by them" {
+            long_help #"""
+Run as root on behalf of this user, as if started with sudo by them
+
+`sudo pitchfork boot enable` records this flag in the system service, because launchd and systemd do not pass SUDO_USER to it. The user's home locates configuration, state, and the IPC socket; state is owned by the user; and daemons run as the user unless `supervisor.user` or a daemon's `user` says otherwise. Accepts a user name or numeric UID. Requires root, and the supervisor refuses to start if the account does not exist.
+"""#
+            arg <USER>
+        }
+        flag "-h --help" help="Print help" action=help builtin=#true
+    }
+    cmd start help="Starts the internal pitchfork daemon in the background" {
+        flag "-f --force" help="kill existing daemon"
+        flag "-h --help" help="Print help" action=help builtin=#true
+    }
+    cmd status help="Gets the status of the pitchfork daemon" effect=read {
+        flag --json help="Output in JSON format"
+        flag "-h --help" help="Print help" action=help builtin=#true
+    }
+    cmd stop help="Stops the internal pitchfork daemon running in the background" effect=write {
+        flag "-h --help" help="Print help" action=help builtin=#true
+    }
+}
+cmd tui help="Launch the interactive TUI dashboard" {
+    long_help #"""
+Launch the interactive TUI dashboard
+
+Shows live daemon status with fuzzy search, sorting, batch operations,
+log viewing, and a config editor.
+
+The dashboard can be scoped to one or more namespaces; the fuzzy search
+(`/`) then operates within the scoped set.
+
+Example:
+
+    pitchfork tui
+    pitchfork tui --namespace frontend
+                                    Show only daemons in the 'frontend' namespace
+    pitchfork tui --project         Show only the current project's daemons
+"""#
+    flag --namespace help="Only show daemons in this namespace (repeatable for OR logic)" var=#true {
+        arg <NAMESPACE>
+    }
+    flag --project help="Only show daemons in the current project's namespace" {
+        long_help #"""
+Only show daemons in the current project's namespace
+
+The namespace is resolved from the current directory the same way short daemon IDs are: the nearest config file's namespace, falling back to 'global' when no config file is found.
+"""#
+    }
+    flag "-h --help" help="Print help" action=help builtin=#true
+}
+cmd usage help="Generates a usage spec for the CLI" hide=#true effect=read {
+    long_help #"""
+Generates a usage spec for the CLI
+
+https://usage.jdx.dev
+"""#
+    flag "-h --help" help="Print help" action=help builtin=#true
+}
+cmd wait help="Wait for daemons to stop, tailing the logs along the way" effect=read {
+    alias w
+    long_help #"""
+Wait for one or more daemons to stop, tailing the logs along the way
+
+Blocks until every specified daemon stops running, while displaying its
+log output in real-time. Already-finished daemons are evaluated without
+waiting; their exit codes still count. With no daemon IDs and no
+`--group`, shows an interactive picker of the currently running daemons.
+
+A daemon the supervisor restarts (because a watched file changed, or
+through `pitchfork restart` / `start --force`) shows as `restarting` in
+between, and waiting follows it to the new process instead of returning.
+With `--exit-on-restart`, waiting ends when the daemon is stopped for a
+restart, and the restart counts as a clean stop (exit 0).
+
+With `--kill`, an incoming signal (SIGINT/SIGTERM/SIGHUP/SIGQUIT, or Ctrl-C
+on Windows) first stops the waited daemons via the supervisor (graceful
+SIGTERM then SIGKILL, hooks fire, reverse dependency order), then the
+command exits with 128 + the signal number like the shell, so Ctrl-C
+yields 130.
+
+Exit code: 0 when every waited daemon stopped cleanly. Otherwise the exit
+code of the first failing daemon (in the order given) is propagated;
+unknown exit codes, failed daemons, and missing statuses map to 1.
+
+Useful in scripts that need to wait for daemons to complete.
+
+Examples:
+
+    pitchfork wait api              Wait for 'api' to stop, exit with its status
+    pitchfork wait api worker       Wait for 'api' and 'worker' to stop
+    pitchfork wait --group backend  Wait for the whole 'backend' group
+    pitchfork wait --kill api       Stop 'api' gracefully when a signal arrives
+    pitchfork wait --exit-on-restart api
+                                    Return when 'api' is restarted
+    pitchfork w api                 Alias for 'wait'
+    pitchfork wait api && echo done Run command after the daemon stops
+"""#
+    flag --group help="Wait for all daemons in the named group" {
+        arg <GROUP>
+    }
+    flag --kill help="Stop the waited daemons when a signal is received while waiting"
+    flag --exit-on-restart help="Stop waiting when a daemon is restarted instead of following it to its new process"
+    flag "-h --help" help="Print help" action=help builtin=#true
+    arg "[ID]..." help="The name of the daemon(s) to wait for"
+}
+
+config {
+    file "/etc/pitchfork/config.toml" scope="system" format="toml"
+    file "~/.config/pitchfork/config.toml" scope="global" format="toml"
+    file ".config/pitchfork.toml" findup=#true format="toml"
+    file ".config/pitchfork.local.toml" findup=#true format="toml"
+    file "pitchfork.toml" findup=#true format="toml"
+    file "pitchfork.local.toml" findup=#true format="toml"
+    prop "api.auto_start" type="bool" default=#false help="Automatically start the standalone API server" long_help="Automatically start the standalone API server\n\nWhen true, pitchfork starts a standalone API server on api.bind_address + api.bind_port when the supervisor launches. The web UI does not need to be enabled for this; you can run the API alone and serve the Vue SPA from a separate static host (e.g. nginx, Vite dev server).\n\nDefault is false so the API is only available through the bundled web UI." {
+        env "PITCHFORK_API_AUTO_START"
+    }
+    prop "api.bind_address" type="string" default="127.0.0.1" help="IP address the API server binds to" long_help="IP address the API server binds to\n\nUse \"0.0.0.0\" to make the API reachable from other devices on your network. Keep \"127.0.0.1\" (default) to restrict it to localhost." {
+        env "PITCHFORK_API_BIND_ADDRESS"
+    }
+    prop "api.bind_port" type="int" default=0 help="Port the standalone API server listens on" long_help="Port the standalone API server listens on\n\nSet to 0 (default) to disable the standalone API server. Set to a valid port (e.g. 8081) and enable `api.auto_start` to start the API on its own port." {
+        env "PITCHFORK_API_BIND_PORT"
+    }
+    prop "api.port_attempts" type="int" default=10 help="Number of consecutive ports to try if api.bind_port is in use" {
+        env "PITCHFORK_API_PORT_ATTEMPTS"
+    }
+    prop "api.token" type="string" default="" help="Authentication token for API access when bound to non-loopback addresses" long_help="Authentication token for API access when bound to non-loopback addresses\n\nWhen the API server or web UI is bound to a non-loopback address (e.g., \"0.0.0.0\"), this token is required on every API request via the X-Pitchfork-Token header.\n\nIf left empty and the bind address is non-loopback, a random 32-byte hex token is auto-generated on startup and printed to the supervisor log. This token is injected into the served index.html, so the bundled Vue SPA works without additional configuration.\n\nFor external API consumers (e.g., curl, mobile apps), set this to a fixed value or pass it via the PITCHFORK_API_TOKEN environment variable." {
+        env "PITCHFORK_API_TOKEN"
+    }
+    prop "boot.executable" type="string" default="" scope="global" help="Executable path written into boot registrations" long_help="Executable path written into boot registrations\n\nSet an absolute path to a stable executable or symlink to keep boot registrations independent of versioned package-manager install paths. The path is preserved as written, including symlinks. It must exist and be executable. No shell, PATH lookup, or tilde expansion is used.\n\nUsed by boot enable, explicit refresh, and automatic stale-path repair. Set this in the user or system config so boot-time repair sees it too. Project config files cannot select a boot executable. Empty (default) uses the running binary's resolved path, as before." {
+        env "PITCHFORK_BOOT_EXECUTABLE"
+    }
+    prop "general.autostop_delay" type="duration" default="1m" help="Delay before auto-stopping daemons when leaving a directory" long_help="Delay before auto-stopping daemons when leaving a directory\n\nWhen using shell hooks with `auto = [\"stop\"]`, this controls how long pitchfork waits before stopping a daemon after you leave its directory.\n\nThis delay prevents unnecessary stop/start cycles when briefly switching directories.\n\n**Examples:** - `\"0s\"` - Stop immediately (no delay) - `\"30s\"` - Wait 30 seconds - `\"1m\"` - Wait 1 minute (default) - `\"5m\"` - Wait 5 minutes\n\nSet to `\"0s\"` to disable the delay and stop daemons immediately." {
+        env "PITCHFORK_AUTOSTOP_DELAY"
+    }
+    prop "general.interval" type="duration" default="10s" help="Supervisor background task refresh interval" long_help="Supervisor background task refresh interval\n\nControls how often the supervisor refreshes its internal state and checks for: - Daemon health status changes - Configuration file updates - Process state synchronization\n\nLower values provide more responsive status updates but use more resources.\n\n**Recommended values:** - `\"5s\"` - For development/testing - `\"10s\"` - Default, balanced - `\"30s\"` - For production with many daemons" {
+        env "PITCHFORK_INTERVAL"
+        deprecated_env "PITCHFORK_INTERVAL_SECS"
+    }
+    prop "general.log_file_level" type="string" default="info" help="File log level (trace, debug, info, warn, error)" long_help="File log level (trace, debug, info, warn, error)\n\nControls the verbosity of log output written to log files. Can be set independently from `log_level` to have more verbose file logs.\n\nFor example, set console to `\"info\"` but file to `\"debug\"` to keep detailed logs for troubleshooting without cluttering the console." {
+        env "PITCHFORK_LOG_FILE_LEVEL"
+    }
+    prop "general.log_level" type="string" default="info" help="Console log level (trace, debug, info, warn, error)" long_help="Console log level (trace, debug, info, warn, error)\n\nControls the verbosity of log output to the console.\n\n**Available levels:** - `\"trace\"` - Most verbose, includes all internal details - `\"debug\"` - Detailed information for debugging - `\"info\"` - Normal operation messages (default) - `\"warn\"` - Warnings and potential issues - `\"error\"` - Only errors" {
+        env "PITCHFORK_LOG"
+    }
+    prop "general.mise" type="bool" default=#false help="Wrap daemon commands with mise x -- globally" long_help="Wrap daemon commands with mise x -- globally\n\nWhen enabled, pitchfork wraps every daemon command with `mise x --` so that [mise](https://mise.jdx.dev) sets up the correct tool versions, PATH, and environment variables before the daemon runs.\n\nThis is especially useful when pitchfork is started as a login item or boot daemon, where the shell profile (`.zshrc`, `.bashrc`) is not sourced and tools installed via Homebrew or mise are not on PATH.\n\nIndividual daemons can override this with `mise = true` or `mise = false` in their configuration." {
+        env "PITCHFORK_MISE"
+    }
+    prop "general.mise_bin" type="string" default="" help="Explicit path to the mise binary" long_help="Explicit path to the mise binary\n\nBy default, pitchfork searches well-known locations for the mise binary: - `~/.local/bin/mise` - `~/.cargo/bin/mise` - `/usr/local/bin/mise` - `/opt/homebrew/bin/mise` - on Windows, `mise.exe` on `PATH`\n\nSet this to an absolute path if mise is installed elsewhere.\n\nFor a daemon defined in a project's `pitchfork.toml`, the value comes from that project, read when the daemon is started, and a relative path is taken from the project's directory. `PITCHFORK_MISE_BIN` in the environment of the `pitchfork` command that starts the daemon takes precedence over the project's files. When the project does not set it, the supervisor uses its own value, where a relative path is taken from the directory the supervisor was started in. A value in the user's or the system's configuration file counts as the supervisor's, not the project's." {
+        env "PITCHFORK_MISE_BIN"
+    }
+    prop "general.shell" type="string" default="sh -c" help="Shell command used to execute daemon run scripts" long_help="Shell command used to execute daemon run scripts\n\nControls the shell used to execute daemon `run` commands, as well as `ready_cmd` / `health_cmd` probes, lifecycle hooks and the log archive hook.\n\nThe value is split with `shell_words::split` into a program and arguments, then the daemon's `run` string is appended verbatim as the final argument (passed to the shell's command flag, e.g. `sh -c \"<run>\"`).\n\nThis means the `run` string is interpreted directly by the shell, so variable expansion (`$VAR`), globs (`*.txt`), pipes (`|`), and command chaining (`&&`) all work as expected.\n\n**Common configurations:** - `\"sh -c\"` — Default, POSIX shell - `\"sh -o errexit -c\"` — Exit on the first failing command - `\"bash -c\"` — Use bash instead of sh - `\"bash -o errexit -o pipefail -c\"` — `pipefail` is not a POSIX option,\n  so name a shell that has it rather than relying on `sh`\n\nOn Windows this setting applies only when it is set explicitly (in a config file or via `PITCHFORK_SHELL`); otherwise `general.windows_shell` is used. Setting it is the way to use one shell on every platform, e.g. `\"sh -c\"` with Git for Windows' `sh.exe` on `PATH`.\n\nWhen `mise = true` is enabled for a daemon, the shell wraps inside `mise x --`, e.g. `mise x -- sh -c \"<run>\"`." {
+        env "PITCHFORK_SHELL"
+    }
+    prop "general.windows_shell" type="string" default="cmd /C" help="Shell command used to execute daemon run scripts on Windows" long_help="Shell command used to execute daemon run scripts on Windows\n\nUsed in place of `general.shell` on Windows, unless `general.shell` is set explicitly. Split and used the same way: the program and arguments come from this value, and the `run` string is appended as the final argument, e.g. `cmd /C \"<run>\"`.\n\nThe default is `cmd /C`, which is always available, so `run` strings are read by cmd.exe: use `%VAR%` rather than `$VAR`, and double quotes rather than single quotes.\n\nThe split follows POSIX rules, so a path with spaces or backslashes has to be quoted: `\"'C:\\Program Files\\Git\\bin\\sh.exe' -c\"`.\n\nWhen the shell is cmd.exe with `/C` last, the `run` string is handed to it as `/S /C \"<run>\"`, so double quotes in it reach cmd as written, e.g. `run = '\"C:\\Program Files\\app\\app.exe\" --name \"a b\"'`. With `mise = true`, a pitchfork helper preserves ordinary scripts on older mise versions. Deferred templates use mise's native cmd forwarding and quoting support (mise 2026.10.10 or later).\n\nWhen the shell is PowerShell (`powershell` or `pwsh`) with `-Command` last, a `run` string that starts with a quote is run with the call operator, as `& <run>`, so a quoted program path works there too, e.g. `run = '\"C:\\Program Files\\app\\app.exe\" --port 8080'`.\n\n**Common configurations:** - `\"cmd /C\"` — Default - `\"powershell -Command\"` / `\"pwsh -Command\"` — PowerShell - `\"sh -c\"` — Git for Windows' sh, when `Git\\bin` is on `PATH`" {
+        env "PITCHFORK_WINDOWS_SHELL"
+    }
+    prop "general.startup_log_timestamps" type="bool" default=#false help="Show timestamps in startup log output" long_help="Show timestamps in startup log output\n\nWhen enabled, pitchfork prefixes each startup log line and result line with a timestamp (e.g. `19:03:15`), making it easier to see how long each daemon took to start.\n\nWhen disabled (default), a dim bullet (`•`) is used instead to keep the output compact and aligned with the spinner / status icons." {
+        env "PITCHFORK_STARTUP_LOG_TIMESTAMPS"
+    }
+    prop "general.ready_delay" type="duration" default="3s" help="Default readiness delay in seconds when a daemon has no ready check configured" long_help="Default readiness delay in seconds when a daemon has no ready check configured\n\nWhen a daemon has no other readiness check (output, HTTP, port, command), pitchfork waits this long before considering it ready. Daemons can override this with their own `ready_delay` setting." {
+        env "PITCHFORK_READY_DELAY"
+    }
+    prop "general.worktree" type="bool" default=#true help="Enable git worktree / jj workspace auto-discovery" long_help="Enable git worktree / jj workspace auto-discovery\n\nWhen enabled (default), pitchfork discovers git worktrees and jj workspaces for proxy hostname routing and supervisor config discovery. Each worktree gets its own namespace, and its daemons answer at `<daemon>.<worktree>.<project>.<tld>`.\n\nSet to `false` to disable all worktree/workspace discovery. The deprecated `PITCHFORK_PROXY_WORKTREE` environment variable remains an alias during migration." {
+        env "PITCHFORK_WORKTREE"
+        deprecated_env "PITCHFORK_PROXY_WORKTREE"
+        alias "proxy.worktree"
+    }
+    prop "ipc.connect_attempts" type="int" default=5 help="Number of connection retry attempts" long_help="Number of connection retry attempts\n\nHow many times to retry connecting to the supervisor before giving up. Each attempt uses exponential backoff between `connect_min_delay` and `connect_max_delay`." {
+        env "PITCHFORK_IPC_CONNECT_ATTEMPTS"
+    }
+    prop "ipc.connect_max_delay" type="duration" default="1s" help="Maximum delay between connection retries" long_help="Maximum delay between connection retries\n\nThe maximum delay between connection retry attempts. Exponential backoff will not exceed this value." {
+        env "PITCHFORK_IPC_CONNECT_MAX_DELAY"
+    }
+    prop "ipc.connect_min_delay" type="duration" default="100ms" help="Minimum delay between connection retries" long_help="Minimum delay between connection retries\n\nThe initial delay between connection retry attempts. The actual delay increases exponentially up to `connect_max_delay`." {
+        env "PITCHFORK_IPC_CONNECT_MIN_DELAY"
+    }
+    prop "ipc.rate_limit" type="int" default=100 help="Maximum IPC requests per second per connection" long_help="Maximum IPC requests per second per connection\n\nRate limiting for IPC connections to prevent local DoS attacks. Uses a sliding window algorithm.\n\nMost users won't need to change this. Increase if you have automated tools making many rapid requests to the supervisor." {
+        env "PITCHFORK_IPC_RATE_LIMIT"
+    }
+    prop "ipc.rate_limit_window" type="duration" default="1s" help="Rate limit sliding window duration" long_help="Rate limit sliding window duration\n\nThe time window for rate limiting calculations. `rate_limit` requests are allowed within each window." {
+        env "PITCHFORK_IPC_RATE_LIMIT_WINDOW"
+    }
+    prop "ipc.request_timeout" type="duration" default="5s" help="Default timeout for IPC requests" long_help="Default timeout for IPC requests\n\nMaximum time to wait for a response from the supervisor for most operations.\n\nNote: Daemon start operations may use a longer timeout calculated from the daemon's `ready_delay` setting plus a buffer." {
+        env "PITCHFORK_IPC_REQUEST_TIMEOUT"
+    }
+    prop "logs.archive_hook.batch_size" type="int" default=1000 help="Maximum log entries per archive hook invocation" long_help="Maximum log entries per archive hook invocation\n\nLog entries selected for pruning are passed to the archive hook in batches of this size. Smaller batches use less memory and are easier to retry, while larger batches reduce hook invocation overhead." {
+        env "PITCHFORK_LOG_ARCHIVE_HOOK_BATCH_SIZE"
+    }
+    prop "logs.archive_hook.command" type="string" default="" help="Command to run before retention deletes old log entries" long_help="Command to run before retention deletes old log entries\n\nWhen set, the given command is invoked before log entries are permanently pruned by retention. The command receives the entries about to be deleted as JSON Lines (JSONL) on stdin. Each line is an object with the fields:\n\n- `id`: the SQLite row id - `daemon_id`: the qualified daemon id (e.g. `\"myproject/api\"`) - `timestamp`: the log timestamp in RFC 3339 format - `message`: the raw log message text\n\nThe following environment variables are also available:\n\n- `PITCHFORK_DAEMON_ID`: the qualified daemon id - `PITCHFORK_ARCHIVE_REASON`: either `\"age\"` or `\"count\"`\n\nIf the command exits with a non-zero status, the pruning is skipped for that batch. This prevents data loss when the archive destination is unavailable.\n\n**Examples:**\n\n```toml\n[settings.logs.archive_hook]\ncommand = \"gzip -c >> /var/log/pitchfork/archive.jsonl.gz\"\n```\n\n```toml\n[settings.logs.archive_hook]\ncommand = \"aws s3 cp - s3://my-bucket/pitchfork-logs/\"\n```" {
+        env "PITCHFORK_LOG_ARCHIVE_HOOK_COMMAND"
+    }
+    prop "logs.line_retention" type="int" default=0 help="Count-based log retention (e.g. 10000)" long_help="Count-based log retention (e.g. 10000)\n\nMaximum number of log entries to keep per daemon in the SQLite log store.\n\nWhen set, only the most recent N log entries are retained. Older entries are automatically pruned.\n\nWhen set to `0` (default), no count-based pruning is performed. You can combine this with `time_retention` to enforce both a time limit and a line count limit.\n\nLogs are pruned automatically by the supervisor during its interval watcher cycle (no more than once per hour). No manual rotation command is needed." {
+        env "PITCHFORK_LOG_LINE_RETENTION"
+    }
+    prop "logs.log_format" type="string" default="text" help="Default log format for daemons (json | logfmt | text)" {
+        env "PITCHFORK_LOG_FORMAT"
+    }
+    prop "logs.time_retention" type="duration" default="" help="Time-based log retention duration (e.g. '7d', '30d')" long_help="Time-based log retention duration (e.g. '7d', '30d')\n\nMaximum age of log entries to keep in the SQLite log store.\n\nWhen set, log entries older than this duration are automatically pruned. Examples: `\"7d\"` for 7 days, `\"30d\"` for 30 days, `\"1h\"` for 1 hour.\n\nWhen empty (default), no time-based pruning is performed. You can combine this with `line_retention` to enforce both a time limit and a line count limit.\n\nLogs are pruned automatically by the supervisor during its interval watcher cycle (no more than once per hour). No manual rotation command is needed." {
+        env "PITCHFORK_LOG_TIME_RETENTION"
+    }
+    prop "logs.timestamp" type="bool" default=#true help="Show timestamps in log output" long_help="Show timestamps in log output\n\nWhen enabled (default), pitchfork prefixes each log line with a timestamp (e.g. `07-10 10:30:00`).\n\nWhen disabled, timestamps are omitted from `pitchfork logs` output. This is useful when piping logs to tools like `lnav` that expect raw JSON or when you want to process log output without the timestamp prefix.\n\nCan be overridden per-invocation with `pitchfork logs --no-timestamp`." {
+        env "PITCHFORK_LOG_TIMESTAMP"
+    }
+    prop "logs.timestamp_format" type="string" default="%m-%d %H:%M:%S" help="strftime format for log timestamps in `pitchfork logs` output" long_help="strftime format for log timestamps in `pitchfork logs` output\n\nControls the date/time format used when displaying timestamps in `pitchfork logs` output. Uses chrono strftime syntax.\n\nCommon format specifiers: - `%Y` — full year (2024) - `%m` — month (01-12) - `%d` — day (01-31) - `%H` — hour (00-23) - `%M` — minute (00-59) - `%S` — second (00-59)\n\nExamples: - `%m-%d %H:%M:%S` — `07-10 10:30:00` (default) - `%Y-%m-%d %H:%M:%S` — `2024-07-10 10:30:00` - `%H:%M:%S` — `10:30:00` (time only) - `%Y/%m/%d %H:%M` — `2024/07/10 10:30`\n\nOnly affects the text display output, not `--json` or `--raw` modes." {
+        env "PITCHFORK_LOG_TIMESTAMP_FORMAT"
+    }
+    prop "proxy.auto_start" type="bool" default=#true help="Automatically start daemons when accessed via proxy URL" long_help="Automatically start daemons when accessed via proxy URL\n\nEnabled by default. Opening a stopped daemon's proxy URL starts its `depends` dependencies first, using the same startup order and readiness checks as `pitchfork start`. Oneshot dependencies must complete successfully.\n\nThe first request waits for startup. Additional requests to the same daemon receive a \"Starting…\" page that refreshes every two seconds until it is ready. Opening a project or stack page does not start any daemons.\n\nSet to `false` to return a 502 error for stopped daemons and require manual startup." {
+        env "PITCHFORK_PROXY_AUTO_START"
+    }
+    prop "proxy.auto_start_timeout" type="duration" default="30s" help="Maximum time to wait for an auto-started daemon to become ready" long_help="Maximum time to wait for an auto-started daemon to become ready\n\nLimits how long a proxy request waits for dependency startup, readiness checks, and detection of the daemon's bound port. Defaults to 30 seconds.\n\nOn timeout, the request receives an error page, but startup continues in the background. Reload to check again, or increase this setting for a longer startup sequence, for example `\"60s\"`." {
+        env "PITCHFORK_PROXY_AUTO_START_TIMEOUT"
+    }
+    prop "proxy.auto_trust" type="bool" default=#true help="Automatically trust the generated proxy CA certificate" long_help="Automatically trust the generated proxy CA certificate\n\nWhen enabled (default), pitchfork attempts to install its generated CA certificate into the system trust store during HTTPS proxy startup.\n\nOn macOS, this triggers a system authorization dialog (Touch ID or password). On Linux, use `pitchfork proxy setup` to install the CA with sudo while keeping the supervisor unprivileged.\n\nIf auto-trust fails, pitchfork logs a warning and continues starting the proxy. Use `pitchfork proxy doctor` to check trust, or `pitchfork proxy trust` to install the CA manually (with sudo on Linux).\n\nSet to `false` to disable auto-trust entirely." {
+        env "PITCHFORK_PROXY_AUTO_TRUST"
+    }
+    prop "proxy.dns" type="bool" default=#true help="Run a loopback DNS resolver for the proxy TLD" long_help="Run a loopback DNS resolver for the proxy TLD\n\nWhile the proxy is running, answer UDP and TCP DNS queries on `127.0.0.1:<proxy.dns_port>` for names under `proxy.tld`, including nested project and worktree hostnames. Answers follow `proxy.host`, or the LAN IPv4 address in LAN mode. Names outside the TLD receive REFUSED; queries are never forwarded.\n\nRun `pitchfork proxy setup` to configure system resolution separately. Set to `false` when using another resolver or when DNS is not needed." {
+        env "PITCHFORK_PROXY_DNS"
+    }
+    prop "proxy.dns_port" type="int" default=15353 help="Port the loopback DNS resolver listens on" long_help="Port the loopback DNS resolver listens on\n\nThe resolver binds `127.0.0.1:<dns_port>` on both UDP and TCP.\n\nThe default avoids privileged port 53 and the mDNS port, 5353." {
+        env "PITCHFORK_PROXY_DNS_PORT"
+    }
+    prop "proxy.enable" type="bool" default=#false help="Enable the reverse proxy server for daemons" long_help="Enable the reverse proxy server for daemons\n\nWhen enabled, pitchfork starts a reverse proxy that routes a stable hostname to the daemon's actual listening port.\n\nEvery daemon with a `port` gets a hostname built from its name, its worktree when it lives in one, and its project, unless it opts out with `proxy = false`. A daemon without a port is not routed.\n\nExample: `api.myproject.localhost:7777` -> `localhost:3000`" {
+        env "PITCHFORK_PROXY_ENABLE"
+    }
+    prop "proxy.host" type="string" default="127.0.0.1" help="Bind address for the reverse proxy server" long_help="Bind address for the reverse proxy server\n\nIP address the reverse proxy listens on.\n\n**Security Warning:** The default `127.0.0.1` only allows local connections. Setting this to `0.0.0.0` will expose the proxy on every network interface, including externally routable ones -- anyone on the same LAN can then reach your local daemons.\n\n**Examples:** - `\"127.0.0.1\"` - Local only (default, recommended) - `\"0.0.0.0\"` - All interfaces (use with caution) - `\"::1\"` - IPv6 loopback" {
+        env "PITCHFORK_PROXY_HOST"
+    }
+    prop "proxy.https" type="bool" default=#true help="Enable HTTPS for the reverse proxy" long_help="Enable HTTPS for the reverse proxy\n\nWhen enabled (default), the proxy serves HTTPS instead of HTTP.\n\nYou must also configure `proxy.tls_cert` and `proxy.tls_key`, or pitchfork will auto-generate a self-signed certificate stored in the state directory.\n\nSet to `false` to use plain HTTP (e.g. for simple local development)." {
+        env "PITCHFORK_PROXY_HTTPS"
+    }
+    prop "proxy.idle_timeout" type="duration" default="" help="Stop proxy-started daemons after this long without proxy activity" long_help="Stop proxy-started daemons after this long without proxy activity\n\nDisabled by default: an empty string or `\"0\"` disables the default timeout. Set a duration such as `\"15m\"` or `\"1h\"` to enable idle shutdown for daemons started through their proxy URL. A daemon's `proxy_idle_timeout` overrides this setting; dependencies without an override inherit the requested daemon's timeout.\n\nHTTP requests count until their response ends. Streaming responses, WebSockets, and TLS passthrough connections keep a daemon active while open. DNS lookups, idle keep-alive connections, and traffic sent directly to the daemon's port do not count.\n\nOnly proxy-started daemons are eligible. Explicitly starting a daemon exempts it and its dependencies from idle shutdown. Live dependents and tracked shell sessions also prevent shutdown.\n\nEligibility is checked every `general.interval` (10 seconds by default). Dependencies stop after their dependents; shutdown may take longer than the idle timeout. The timeout is recorded at startup, and activity tracking resets after a supervisor restart." {
+        env "PITCHFORK_PROXY_IDLE_TIMEOUT"
+    }
+    prop "proxy.lan" type="bool" default=#false help="Enable LAN mode for the reverse proxy" long_help="Enable LAN mode for the reverse proxy\n\nWhen enabled, the proxy switches to the `.local` TLD and publishes slug hostnames via mDNS so that other devices on the same network can reach your daemons (e.g. `myapp.local` from a phone or another computer).\n\nLAN mode: - Forces `proxy.tld` to `local` (mDNS requirement) - Publishes each slug as an mDNS address record (`<slug>.local → <LAN-IP>`) - Binds the proxy to `0.0.0.0` instead of `127.0.0.1` (overridable via `proxy.host`) - Auto-detects your LAN IP and re-publishes mDNS records if it changes\n\nOther devices must trust the pitchfork CA certificate to use HTTPS. Run `pitchfork proxy trust` on each device, or use `proxy.https = false`." {
+        env "PITCHFORK_PROXY_LAN"
+    }
+    prop "proxy.lan_ip" type="string" default="" help="Pin a specific LAN IP address instead of auto-detecting" long_help="Pin a specific LAN IP address instead of auto-detecting\n\nWhen set, skips auto-detection and uses this IP for mDNS publishing. Implies `proxy.lan = true` if a non-empty value is provided." {
+        env "PITCHFORK_PROXY_LAN_IP"
+    }
+    prop "proxy.port" type="int" default=443 help="Port the reverse proxy server listens on" long_help="Port the reverse proxy server listens on\n\nThe port pitchfork's reverse proxy binds to. Must be in the range 1-65535.\n\nDefault is 443 (standard HTTPS port) since the proxy defaults to HTTPS. Users can override this to any port (e.g. 7777) to avoid requiring elevated privileges.\n\nTo use standard ports without running the supervisor as root, choose an unprivileged listener such as 8443 and run `pitchfork proxy setup` to redirect local traffic on macOS or Linux. On Linux, setup can also grant permission to bind ports below 1024 directly." {
+        env "PITCHFORK_PROXY_PORT"
+    }
+    prop "proxy.sync_hosts" type="bool" default=#true help="Automatically sync slug hostnames to /etc/hosts (deprecated)" long_help="Automatically sync slug hostnames to /etc/hosts (deprecated)\n\nDeprecated and scheduled for removal after one release. Run `pitchfork proxy setup`, check resolution with `pitchfork proxy doctor`, then set `sync_hosts = false`. The loopback DNS resolver supports nested hostnames without per-host entries.\n\nWhen enabled (default), pitchfork adds entries to `/etc/hosts` for registered slugs (e.g. `127.0.0.1 myapp.localhost`) so that browsers can resolve them. Entries are managed in a marked block and cleaned up when the proxy shuts down. Writing to `/etc/hosts` may require `sudo`, and it only ever covers registered slugs, never wildcard names." {
+        env "PITCHFORK_PROXY_SYNC_HOSTS"
+    }
+    prop "proxy.tld" type="string" default="localhost" help="Top-level domain used for proxy URLs" long_help="Top-level domain used for proxy URLs\n\nThe TLD appended to daemon hostnames in proxy URLs.\n\nWith the default `localhost`, daemon URLs look like:\n  `api.myproject.localhost:7777`  (daemon `api` of project `myproject`)\n\nRun `pitchfork proxy setup` to configure system resolution, including for custom TLDs such as `test`, or use `--pac` for applications that honor automatic proxy settings. Restart the supervisor after changing the TLD." {
+        env "PITCHFORK_PROXY_TLD"
+    }
+    prop "proxy.tls_cert" type="string" default="" help="Path to TLS certificate file (PEM format) for HTTPS proxy" long_help="Path to TLS certificate file (PEM format) for HTTPS proxy\n\nPath to a PEM-encoded TLS certificate file used when `proxy.https = true`. It is served as-is for every hostname, and must match `proxy.tls_key`.\n\nIf left empty and `proxy.https = true`, pitchfork generates a local certificate authority at `$PITCHFORK_STATE_DIR/proxy/ca.pem` and signs a certificate per hostname from it on the first TLS handshake, caching them in `$PITCHFORK_STATE_DIR/proxy/host-certs/`. Trusting the CA once with `pitchfork proxy trust` covers every proxy hostname.\n\nWith a custom certificate, pitchfork serves that certificate without signing per-hostname certificates. It must cover every hostname you use, and clients must trust its issuer. Setup skips CA installation; set `proxy.auto_trust = false` to also disable startup CA trust." {
+        env "PITCHFORK_PROXY_TLS_CERT"
+    }
+    prop "proxy.tls_key" type="string" default="" help="Path to TLS private key file (PEM format) for HTTPS proxy" long_help="Path to TLS private key file (PEM format) for HTTPS proxy\n\nPath to a PEM-encoded private key file matching `proxy.tls_cert`. The pair is checked at startup, so a mismatch is reported rather than failing every handshake.\n\nIf left empty and `proxy.https = true`, pitchfork generates a CA key at `$PITCHFORK_STATE_DIR/proxy/ca-key.pem` instead. See `proxy.tls_cert`." {
+        env "PITCHFORK_PROXY_TLS_KEY"
+    }
+    prop "proxy.wildcard" type="bool" default=#true help="Enable wildcard subdomain matching for proxy routes" long_help="Enable wildcard subdomain matching for proxy routes\n\nWhen enabled (default), extra labels to the left of a daemon's hostname route to that same daemon.\n\nFor example, with a daemon reachable at `api.myproject.localhost`:\n\n- `api.myproject.localhost` → exact match (always works)\n\n- `tenant.api.myproject.localhost` → wildcard fallback to the same daemon\n\nThe same holds for a legacy slug, where `tenant.myapp.localhost` falls back to the slug `myapp`.\n\nThis is useful for multi-tenant apps where each tenant gets a unique subdomain (e.g. `acme.myapp.localhost`, `globex.myapp.localhost`) but all share the same backend server.\n\nSet to `false` to require exact hostname matches only." {
+        env "PITCHFORK_PROXY_WILDCARD"
+    }
+    prop "supervisor.auto_start" type="bool" default=#true help="Automatically start the supervisor when a client command needs it" long_help="Automatically start the supervisor when a client command needs it\n\nWhen enabled (default), commands such as `pitchfork start`, `pitchfork list`, the TUI, and shell activation start a background supervisor automatically when one is not already running.\n\nDisable this when the supervisor is managed by systemd, launchd, or another service manager:\n\n```toml\n[settings.supervisor]\nauto_start = false\n```\n\nWith auto-start disabled, client commands wait for the configured IPC connection attempts and then fail with an actionable error instead of spawning an unmanaged supervisor. Explicit `pitchfork supervisor start` and `pitchfork supervisor run` commands are unaffected." {
+        env "PITCHFORK_SUPERVISOR_AUTO_START"
+    }
+    prop "supervisor.cleanup_orphans" type="bool" default=#true help="Reconcile orphaned daemon processes when supervisor starts" long_help="Reconcile orphaned daemon processes when supervisor starts\n\nWhen enabled, the supervisor scans the state file on startup for daemon processes left behind by a previous supervisor instance that was killed unexpectedly (for example, with `kill -9`) and reconciles them according to `supervisor.orphan_policy` (re-adopt by default, or terminate).\n\nBefore acting, the recorded process identity (PID plus kernel start time) is verified so that a PID recycled by the OS to an unrelated process is never adopted or killed — in that case only the stale state entry is cleared. When terminating, Linux and Windows also pin that identity with a pidfd or open process handle, so a recycled PID cannot be signaled. If the identity cannot be verified or pinned, reconciliation fails closed: the live process and its running state are retained rather than risk acting on the wrong process or allowing a duplicate instance to start.\n\nDisabling this leaves orphaned processes and their state entries completely untouched. This is a legacy escape hatch; prefer `orphan_policy = \"adopt\"` (the default), which keeps daemons running across a supervisor crash while resuming supervision." {
+        env "PITCHFORK_CLEANUP_ORPHANS"
+    }
+    prop "supervisor.container" type="bool" default=#false help="Enable container/PID1 mode for running inside Docker containers" long_help="Enable container/PID1 mode for running inside Docker containers\n\nWhen enabled, pitchfork operates as a proper PID 1 process inside a container: - Installs a SIGCHLD handler to reap all orphaned/zombie child processes - Routes SIGTERM/SIGINT through the graceful shutdown sequence\n\nThis is essential when running pitchfork as the entrypoint of a Docker container, where PID 1 must reap zombie processes to prevent process table exhaustion.\n\nCan also be enabled via the `--container` CLI flag on `pitchfork supervisor run`." {
+        env "PITCHFORK_CONTAINER"
+    }
+    prop "supervisor.cpu_violation_threshold" type="int" default=3 help="Consecutive CPU-over-limit samples before killing a daemon" long_help="Consecutive CPU-over-limit samples before killing a daemon\n\nWhen a daemon has `cpu_limit` configured, the supervisor checks CPU usage at each interval tick. To avoid killing daemons during transient spikes (e.g. JIT warm-up, burst responses), the process is only killed after this many **consecutive** samples exceed the limit. A single sample below the limit resets the counter.\n\n**Examples:** - `1` - Kill immediately on first over-limit sample (no grace period) - `3` - Require 3 consecutive over-limit samples (default) - `5` - More tolerant of short bursts\n\nWith the default interval of `10s`, a threshold of `3` means a daemon must exceed its CPU limit for ~30 seconds before being killed." {
+        env "PITCHFORK_CPU_VIOLATION_THRESHOLD"
+    }
+    prop "supervisor.cron_check_interval" type="duration" default="10s" help="Interval for checking cron schedules" long_help="Interval for checking cron schedules\n\nHow often to check if any cron-scheduled daemons should be triggered.\n\nThe default of 10 seconds supports sub-minute cron schedules. Increase for lower resource usage if you don't need fine-grained scheduling." {
+        env "PITCHFORK_CRON_CHECK_INTERVAL"
+    }
+    prop "supervisor.file_watch_debounce" type="duration" default="1s" help="File watch debounce duration" long_help="File watch debounce duration\n\nWhen using `watch` patterns to auto-restart daemons on file changes, this controls how long to wait after the last change before triggering a restart.\n\nThis prevents rapid restart cycles when many files change at once (e.g., during a build or git checkout)." {
+        env "PITCHFORK_FILE_WATCH_DEBOUNCE"
+    }
+    prop "supervisor.health_check_interval" type="duration" default="10s" help="Default time between health probes" long_help="Default time between health probes\n\nWhen a daemon has `health_cmd`, `health_http` or `health_port` configured but does not set its own `interval`, the supervisor probes it this often." {
+        env "PITCHFORK_HEALTH_CHECK_INTERVAL"
+    }
+    prop "supervisor.health_check_retries" type="int" default=3 help="Default consecutive health-check failures before killing a daemon" long_help="Default consecutive health-check failures before killing a daemon\n\nWhen a daemon's `health_cmd`, `health_http` or `health_port` fails this many times in a row, the daemon is killed as a crash so the retry logic restarts it. Individual daemons can override this with `retries` in their health check configuration." {
+        env "PITCHFORK_HEALTH_CHECK_RETRIES"
+    }
+    prop "supervisor.health_cmd_timeout" type="duration" default="10s" help="Default per-probe timeout for `health_cmd`" long_help="Default per-probe timeout for `health_cmd`\n\nMaximum time to wait for a `health_cmd` shell command to finish before counting the probe as failed and cancelling it." {
+        env "PITCHFORK_HEALTH_CMD_TIMEOUT"
+    }
+    prop "supervisor.health_http_timeout" type="duration" default="5s" help="Default per-request timeout for `health_http`" long_help="Default per-request timeout for `health_http`\n\nMaximum time to wait for a response from a `health_http` endpoint before counting the probe as failed." {
+        env "PITCHFORK_HEALTH_HTTP_TIMEOUT"
+    }
+    prop "supervisor.health_port_timeout" type="duration" default="5s" help="Default per-connect timeout for `health_port`" long_help="Default per-connect timeout for `health_port`\n\nMaximum time to wait for a TCP connection to a `health_port` to establish before counting the probe as failed." {
+        env "PITCHFORK_HEALTH_PORT_TIMEOUT"
+    }
+    prop "supervisor.http_client_timeout" type="duration" default="5s" help="Timeout for HTTP ready checks" long_help="Timeout for HTTP ready checks\n\nMaximum time to wait for a response when checking `ready_http` endpoints.\n\nIncrease if your services take a while to respond during startup." {
+        env "PITCHFORK_HTTP_CLIENT_TIMEOUT"
+    }
+    prop "supervisor.log_flush_interval" type="duration" default="500ms" help="Daemon log buffer flush interval" long_help="Daemon log buffer flush interval\n\nHow often daemon log output is flushed to disk. Lower values mean logs appear faster in the UI but may impact performance." {
+        env "PITCHFORK_LOG_FLUSH_INTERVAL"
+    }
+    prop "supervisor.orphan_policy" type="string" default="adopt" help="What to do with live orphaned daemons on supervisor startup: adopt or kill" long_help="What to do with live orphaned daemons on supervisor startup: adopt or kill\n\nWhen the supervisor starts and finds daemons in the state file whose processes are still alive from a previous supervisor instance that died uncleanly, this policy decides what happens (after the process identity is verified via PID plus kernel start time):\n\n- `adopt` (default): keep the process running and resume supervision.\n  The daemon keeps its state (status, ports, proxy routing) and is\n  monitored by polling. Log capture is unaffected, because a daemon's\n  output is read by a sibling sink process rather than by the supervisor,\n  so it continues uninterrupted across the crash. Exit codes of adopted\n  daemons cannot be observed, though;\n  an adopted daemon that dies unexpectedly is marked `errored` with an\n  unknown exit code, which makes it eligible for its configured retries.\n- `kill`: terminate the orphaned process group so the new supervisor\n  starts with a clean slate, matching pre-adoption behavior.\n\nDaemons whose recorded PID is dead, or whose PID now belongs to a different process, have their state reset under either policy. If the process identity cannot be verified, reconciliation fails closed and retains the running state without adopting or killing.\n\nThe same policy applies when the interval watcher finds a running daemon that has lost its monitor at runtime.\n\nThis setting has no effect when `cleanup_orphans` is disabled." {
+        env "PITCHFORK_ORPHAN_POLICY"
+    }
+    prop "supervisor.port_bump_attempts" type="int" default=10 help="Maximum port increment attempts when auto_bump_port is enabled" long_help="Maximum port increment attempts when auto_bump_port is enabled\n\nWhen `auto_bump_port = true` is set on a daemon, pitchfork will try incrementing all of the daemon's ports by the same offset to find a free range. This setting controls how many offsets are tried before giving up with an error.\n\nFor example, with `port = [3000]` and `port_bump_attempts = 10`, pitchfork will try ports 3000, 3001, 3002, ... up to 3009 before reporting failure.\n\nThis is a global default; individual daemons can override it with `port_bump_attempts` in their daemon configuration." {
+        env "PITCHFORK_PORT_BUMP_ATTEMPTS"
+    }
+    prop "supervisor.ready_check_interval" type="duration" default="500ms" help="Interval between ready checks (HTTP, TCP, command)" long_help="Interval between ready checks (HTTP, TCP, command)\n\nHow often to poll when checking if a daemon is ready using: - `ready_http` - HTTP health endpoint - `ready_port` - TCP port listening - `ready_cmd` - Shell command exit code\n\nLower values detect readiness faster but use more resources." {
+        env "PITCHFORK_READY_CHECK_INTERVAL"
+    }
+    prop "supervisor.restart_delay" type="duration" default="100ms" help="Delay between stop and start during restart" long_help="Delay between stop and start during restart\n\nBrief pause after stopping a daemon before starting it again. Helps ensure resources (like ports) are fully released." {
+        env "PITCHFORK_RESTART_DELAY"
+    }
+    prop "supervisor.oneshot_timeout" type="duration" default="1h" help="Maximum time to wait for a oneshot daemon to finish" long_help="Maximum time to wait for a oneshot daemon to finish\n\nA `oneshot = true` daemon is ready when its process exits `0`, so there is no readiness check to bound the wait. `pitchfork start` gives up after this long and reports a timeout; the task itself keeps running and is still recorded as `completed` if it later exits successfully. A nonzero exit remains a failure.\n\nSet to `0` for no limit. Raise it for long migrations, backfills, or seeds." {
+        env "PITCHFORK_ONESHOT_TIMEOUT"
+    }
+    prop "supervisor.stop_timeout" type="duration" default="5s" help="Maximum time to wait for daemon to stop gracefully" long_help="Maximum time to wait for daemon to stop gracefully\n\nWhen stopping a daemon, pitchfork sends its configured signal (SIGTERM by default) and waits this long for the process to exit gracefully before sending SIGKILL.\n\nIncrease for daemons that need time to clean up (e.g., flush data)." {
+        env "PITCHFORK_STOP_TIMEOUT"
+    }
+    prop "supervisor.user" type="string" default="" help="Default user to run daemon processes as" long_help="Default user to run daemon processes as\n\nDefault Unix user for daemon processes spawned by the supervisor.\n\nWhen set, all daemons run as this user unless an individual daemon sets `user = \"...\"`. The value may be a username (for example `\"postgres\"`) or a numeric UID (for example `\"501\"`).\n\nIf unset and the supervisor is running as root via `sudo`, daemons default to the sudo-calling user from `SUDO_UID`/`SUDO_GID` instead of running as root. A system boot service registered with `sudo pitchfork boot enable` records that user as `--invoking-user` and defaults to them in the same way. On Windows, a nonempty value prevents daemon startup with an error; user switching is only supported on Unix." {
+        env "PITCHFORK_USER"
+    }
+    prop "supervisor.watch_interval" type="duration" default="10s" help="File watcher config refresh interval" long_help="File watcher config refresh interval\n\nHow often the supervisor refreshes file watch configuration when using `watch` patterns.\n\nThis controls how quickly newly started/stopped daemons with watch patterns are reflected in the active watcher set.\n\nFor polling watcher cadence, use `supervisor.watch_poll_interval`.\n\nLower values react faster to configuration/runtime changes but use more CPU. The default `\"10s\"` is appropriate for most environments." {
+        env "PITCHFORK_WATCH_INTERVAL"
+        deprecated_env "PITCHFORK_WATCH_INTERVAL_MS"
+    }
+    prop "supervisor.watch_poll_interval" type="duration" default="500ms" help="Polling watcher filesystem scan interval" long_help="Polling watcher filesystem scan interval\n\nHow often polling-based file watchers scan for changes.\n\nThis applies when daemon `watch_mode` is `poll`, or when `watch_mode = \"auto\"` falls back to polling because native watchers are unavailable.\n\nLower values detect changes faster but use more CPU and I/O. `\"100ms\"` is useful for highly interactive workflows; `\"500ms\"` is a practical default for remote/networked filesystems." {
+        env "PITCHFORK_WATCH_POLL_INTERVAL"
+    }
+    prop "tui.message_duration" type="duration" default="3s" help="Status message display duration" long_help="Status message display duration\n\nHow long status messages (like \"Daemon started\") remain visible in the TUI before automatically clearing." {
+        env "PITCHFORK_TUI_MESSAGE_DURATION"
+    }
+    prop "tui.refresh_rate" type="duration" default="2s" help="Daemon list refresh interval" long_help="Daemon list refresh interval\n\nHow often the TUI refreshes the daemon list and status information.\n\nLower values provide more responsive updates but may increase CPU usage, especially with many daemons.\n\n**Recommended values:** - `\"1s\"` - More responsive - `\"2s\"` - Default, balanced - `\"5s\"` - Lower resource usage" {
+        env "PITCHFORK_TUI_REFRESH_RATE"
+    }
+    prop "tui.stat_history" type="int" default=60 help="Number of stat samples to keep for graphs" long_help="Number of stat samples to keep for graphs\n\nHow many CPU/memory stat samples to keep for each daemon's graph. With the default refresh rate of 2s, 60 samples = ~2 minutes of history.\n\nIncrease for longer history in graphs, at the cost of more memory." {
+        env "PITCHFORK_TUI_STAT_HISTORY"
+    }
+    prop "tui.tick_rate" type="duration" default="100ms" help="Event loop tick rate" long_help="Event loop tick rate\n\nHow often the TUI checks for keyboard input and other events. This affects input responsiveness.\n\nMost users won't need to change this. Lower values make the UI more responsive but use more CPU." {
+        env "PITCHFORK_TUI_TICK_RATE"
+    }
+    prop "tui.theme" type="string" default="auto" help="Color theme" long_help="Color theme\n\n`auto` only uses the terminal's own palette, so it adapts to light and dark terminals. Other values are a built-in theme (`catppuccin_latte`, `catppuccin_frappe`, `catppuccin_macchiato`, `catppuccin_mocha`) or a custom theme declared under `[themes.<name>]` in a config file.\n\n```toml\n[settings.tui]\ntheme = \"mine\"\n\n[themes.mine]\nbase = \"auto\"\nselection_bg = \"#ddd6fe\"\n```" {
+        env "PITCHFORK_TUI_THEME"
+    }
+    prop "tui.light_theme" type="string" default="" help="Theme for a light terminal" long_help="Theme for a light terminal\n\nUsed instead of `theme` when `theme` is `auto` and the terminal's background is light. Same values as `theme`. Empty keeps `auto`.\n\nThe background is queried when the TUI starts; if the terminal does not answer, `theme` is used." {
+        env "PITCHFORK_TUI_LIGHT_THEME"
+    }
+    prop "tui.dark_theme" type="string" default="" help="Theme for a dark terminal" long_help="Theme for a dark terminal\n\nUsed instead of `theme` when `theme` is `auto` and the terminal's background is dark. Same values as `theme`. Empty keeps `auto`." {
+        env "PITCHFORK_TUI_DARK_THEME"
+    }
+    prop "web.auto_start" type="bool" default=#false help="Automatically start web UI when supervisor starts" long_help="Automatically start web UI when supervisor starts\n\nWhen enabled, the web UI server will automatically start alongside the supervisor.\n\nBy default, this is disabled. You can also start the web UI manually with:\n```text\npitchfork supervisor start --web-port=3120\n```" {
+        env "PITCHFORK_WEB_AUTO_START"
+    }
+    prop "web.base_path" type="string" default="" help="URL path prefix for the web UI (e.g. \"ps\" serves at /ps/)" long_help="URL path prefix for the web UI (e.g. \"ps\" serves at /ps/)\n\nServes the web UI under a sub-path prefix, useful when running behind a reverse proxy that routes a path prefix to pitchfork.\n\n**Examples:** - `\"\"` - Serve at root `/` (default) - `\"ps\"` - Serve at `/ps/` - `\"tools/pitchfork\"` - Serve at `/tools/pitchfork/`\n\nEquivalent to the `--web-path` CLI flag. The CLI flag takes priority over this setting." {
+        env "PITCHFORK_WEB_PATH"
+    }
+    prop "web.bind_address" type="string" default="127.0.0.1" help="Web server bind address" long_help="Web server bind address\n\nIP address for the web UI to listen on.\n\n**Security Warning:** The default `127.0.0.1` only allows local connections. Setting this to `0.0.0.0` will expose the web UI to your network.\n\n**Examples:** - `\"127.0.0.1\"` - Local only (default, recommended) - `\"0.0.0.0\"` - All interfaces (use with caution) - `\"192.168.1.100\"` - Specific interface" {
+        env "PITCHFORK_WEB_BIND_ADDRESS"
+    }
+    prop "web.bind_port" type="int" default=3120 help="Default web server port" long_help="Default web server port\n\nThe port number for the web UI. If this port is in use, pitchfork will try subsequent ports up to `port_attempts` times." {
+        env "PITCHFORK_WEB_BIND_PORT"
+    }
+    prop "web.log_lines" type="int" default=100 help="Initial number of log lines to display" long_help="Initial number of log lines to display\n\nHow many lines of logs to show initially when viewing daemon logs in the web UI. More lines means slower initial load but more history visible." {
+        env "PITCHFORK_WEB_LOG_LINES"
+    }
+    prop "web.port_attempts" type="int" default=10 help="Number of ports to try if default is in use" long_help="Number of ports to try if default is in use\n\nIf the default port is occupied, pitchfork will try this many consecutive ports before giving up.\n\nFor example, with `bind_port = 3120` and `port_attempts = 10`, it will try ports 3120, 3121, 3122, ... up to 3129." {
+        env "PITCHFORK_WEB_PORT_ATTEMPTS"
+    }
+    prop "web.sse_poll_interval" type="duration" default="500ms" help="Server-Sent Events poll interval for log streaming" long_help="Server-Sent Events poll interval for log streaming\n\nHow often the web UI checks for new log lines when streaming logs. Lower values provide more real-time updates but use more resources." {
+        env "PITCHFORK_WEB_SSE_POLL_INTERVAL"
+    }
+    prop "web.tls_cert" type="string" default="" help="Path to TLS certificate file (PEM format) for serving the web UI over HTTPS" long_help="Path to TLS certificate file (PEM format) for serving the web UI over HTTPS\n\nWhen both `web.tls_cert` and `web.tls_key` are set, the web UI listener speaks HTTPS instead of plain HTTP and the URL reported by `pitchfork supervisor status` uses the `https://` scheme. The file may hold the full chain (leaf first). Setting only one of the pair is an error and the web UI does not start.\n\nThe certificate must cover the hostname clients use to reach the web UI, and clients must trust its issuer. Use this when exposing the web UI on a non-loopback `web.bind_address`, so the API token is never sent in clear text.\n\n**Example:**\n```toml\n[settings.web]\nbind_address = \"0.0.0.0\"\ntls_cert = \"/etc/pitchfork/web.crt\"\ntls_key = \"/etc/pitchfork/web.key\"\n```" {
+        env "PITCHFORK_WEB_TLS_CERT"
+    }
+    prop "web.tls_key" type="string" default="" help="Path to TLS private key file (PEM format) matching `web.tls_cert`" long_help="Path to TLS private key file (PEM format) matching `web.tls_cert`\n\nPKCS#8, PKCS#1 (RSA) and SEC1 (EC) keys are accepted. The pair is checked when the web UI starts, so a key that does not belong to the certificate is reported once instead of failing every handshake." {
+        env "PITCHFORK_WEB_TLS_KEY"
+    }
+}
+complete "id" run=#"""
+case "{{words[1]}}" in
+  stop|wait)
+    pitchfork ls --hide-header --status running | awk '{print $1}'
+    ;;
+  restart)
+    pitchfork ls --hide-header --status running --status stopped --status completed --status errored --status failed | awk '{print $1}'
+    ;;
+  start)
+    pitchfork ls --hide-header --status available --status stopped --status completed --status errored --status failed | awk '{print $1}'
+    ;;
+  enable)
+    pitchfork ls --hide-header --status disabled | awk '{print $1}'
+    ;;
+  disable)
+    pitchfork ls --hide-header --status running --status available | awk '{print $1}'
+    ;;
+  *)
+    pitchfork ls --hide-header | awk '{print $1}'
+    ;;
+esac
+"""#
+

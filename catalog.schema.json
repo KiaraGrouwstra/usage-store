@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kiaragrouwstra.github.io/usage-store/catalog.schema.json",
+  "title": "usage-store catalog",
+  "type": "object",
+  "required": ["version", "specs"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "specs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "bin", "url", "source"],
+        "properties": {
+          "name": { "type": "string", "description": "The name of the spec file without `.usage.kdl`." },
+          "bin": { "type": "string", "description": "The name of the executable." },
+          "about": { "type": ["string", "null"] },
+          "version": { "type": ["string", "null"], "description": "The version of the program that the spec describes." },
+          "url": { "type": "string", "format": "uri" },
+          "source": { "type": "string", "description": "How the spec was made." }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

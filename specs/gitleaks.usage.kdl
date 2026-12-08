@@ -1,0 +1,98 @@
+// Made by `usage-spec cobra gitleaks gitleaks cmd rootCmd 'export GOPROXY=https://proxy.golang.org GOFLAGS=-mod=mod;'` from nixpkgs#gitleaks 8.30.1.
+name gitleaks
+bin gitleaks
+version "version is set by build process"
+about "Gitleaks scans code, past or present, for secrets"
+flag "-b --baseline-path" help="path to baseline with issues that can be ignored" global=#true {
+    arg <BASELINE_PATH>
+}
+flag "-c --config" help="config file path\norder of precedence:\n1. --config/-c\n2. env var GITLEAKS_CONFIG\n3. env var GITLEAKS_CONFIG_TOML with the file content\n4. (target path)/.gitleaks.toml\nIf none of the four options are used, then gitleaks will use the default config" global=#true {
+    arg <CONFIG>
+}
+flag --diagnostics help="enable diagnostics (http OR comma-separated list: cpu,mem,trace). cpu=CPU prof, mem=memory prof, trace=exec tracing, http=serve via net/http/pprof" global=#true {
+    arg <DIAGNOSTICS>
+}
+flag --diagnostics-dir help="directory to store diagnostics output files when not using http mode (defaults to current directory)" global=#true {
+    arg <DIAGNOSTICS_DIR>
+}
+flag --enable-rule help="only enable specific rules by id" global=#true {
+    arg <ENABLE_RULE>
+}
+flag --exit-code help="exit code when leaks have been encountered" global=#true default="1" {
+    arg <EXIT_CODE>
+}
+flag "-i --gitleaks-ignore-path" help="path to .gitleaksignore file or folder containing one" global=#true default="." {
+    arg <GITLEAKS_IGNORE_PATH>
+}
+flag --ignore-gitleaks-allow help="ignore gitleaks:allow comments" global=#true
+flag "-l --log-level" help="log level (trace, debug, info, warn, error, fatal)" global=#true default=info {
+    arg <LOG_LEVEL>
+}
+flag --max-archive-depth help="allow scanning into nested archives up to this depth (default \"0\", no archive traversal is done)" global=#true default="0" {
+    arg <MAX_ARCHIVE_DEPTH>
+}
+flag --max-decode-depth help="allow recursive decoding up to this depth" global=#true default="5" {
+    arg <MAX_DECODE_DEPTH>
+}
+flag --max-target-megabytes help="files larger than this will be skipped" global=#true default="0" {
+    arg <MAX_TARGET_MEGABYTES>
+}
+flag --no-banner help="suppress banner" global=#true
+flag --no-color help="turn off color for verbose output" global=#true
+flag --redact help="redact secrets from logs and stdout. To redact only parts of the secret just apply a percent value from 0..100. For example --redact=20 (default 100%)" global=#true default="0" {
+    arg <REDACT>
+}
+flag "-f --report-format" help="output format (json, csv, junit, sarif, template)" global=#true {
+    arg <REPORT_FORMAT>
+}
+flag "-r --report-path" help="report file (use \"-\" for stdout)" global=#true {
+    arg <REPORT_PATH>
+}
+flag --report-template help="template file used to generate the report (implies --report-format=template)" global=#true {
+    arg <REPORT_TEMPLATE>
+}
+flag --timeout help="set a timeout for gitleaks commands in seconds (default \"0\", no timeout is set)" global=#true default="0" {
+    arg <TIMEOUT>
+}
+flag "-v --verbose" help="show verbose output from scan" global=#true
+cmd detect hide=#true help="detect secrets in code" {
+    flag --follow-symlinks help="scan files that are symlinks to other files"
+    flag --log-opts help="git log options" {
+        arg <LOG_OPTS>
+    }
+    flag --no-git help="treat git repo as a regular directory and scan those files, --log-opts has no effect on the scan when --no-git is set"
+    flag --pipe help="scan input from stdin, ex: `cat some_file | gitleaks detect --pipe`"
+    flag --platform help="the target platform used to generate links (github, gitlab)" {
+        arg <PLATFORM>
+    }
+    flag "-s --source" help="path to source" default="." {
+        arg <SOURCE>
+    }
+}
+cmd dir help="scan directories or files for secrets" {
+    alias file directory
+    flag --follow-symlinks help="scan files that are symlinks to other files"
+    arg "[path]" required=#false
+}
+cmd git help="scan git repositories for secrets" {
+    flag --log-opts help="git log options" {
+        arg <LOG_OPTS>
+    }
+    flag --platform help="the target platform used to generate links (github, gitlab)" {
+        arg <PLATFORM>
+    }
+    flag --pre-commit help="scan using git diff"
+    flag --staged help="scan staged commits (good for pre-commit)"
+    arg "[repo]" required=#false
+}
+cmd protect hide=#true help="protect secrets in code" {
+    flag --log-opts help="git log options" {
+        arg <LOG_OPTS>
+    }
+    flag "-s --source" help="path to source" default="." {
+        arg <SOURCE>
+    }
+    flag --staged help="detect secrets in a --staged state"
+}
+cmd stdin help="detect secrets from stdin"
+cmd version help="display gitleaks version"

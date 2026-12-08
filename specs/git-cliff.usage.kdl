@@ -1,0 +1,144 @@
+// Made by `usage-spec clap git-cliff git-cliff git-cliff/src/main.rs 'let args = Opt::parse();' '<Opt as clap::CommandFactory>::command()' 'cd git-cliff && export CARGO_TARGET_DIR=$PWD/target'` from nixpkgs#git-cliff 2.14.2.
+name git-cliff
+bin git-cliff
+version "2.14.2"
+about "A highly customizable changelog generator ⛰️"
+usage "Usage: git-cliff [FLAGS] [OPTIONS] [--] [RANGE]"
+flag "-h --help" help="Prints help information" global=#true
+flag "-V --version" help="Prints version information" global=#true
+flag "-v --verbose" help="Increases the logging verbosity" var=#true count=#true
+flag "-i --init" help="Writes the default configuration file to cliff.toml" {
+    arg <CONFIG>
+}
+flag --templates-dir help="Sets the directory to look up user-defined templates for `--init`" env=GIT_CLIFF_TEMPLATES_DIR {
+    long_help #"""
+Sets the directory to look up user-defined templates for `--init`.
+
+A user-defined template overrides a built-in template of the same name.
+"""#
+    arg <PATH>
+}
+flag --list-templates help="Prints the names of the available templates (built-in and user-defined)"
+flag "-c --config" help="Sets the configuration file" env=GIT_CLIFF_CONFIG {
+    long_help #"""
+Sets the configuration file.
+
+When omitted, the configuration is discovered automatically (a project `cliff.toml` / `.cliff.toml` / `.config/cliff.toml`, then the user configuration directory), falling back to the built-in default.
+"""#
+    arg <PATH>
+}
+flag --config-url help="Sets the URL for the configuration file" env=GIT_CLIFF_CONFIG_URL {
+    arg <URL>
+}
+flag "-w --workdir" help="Sets the working directory" env=GIT_CLIFF_WORKDIR {
+    arg <PATH>
+}
+flag "-r --repository" help="Sets the git repository" var=#true env=GIT_CLIFF_REPOSITORY {
+    arg <PATH>
+}
+flag --include-path help="Sets the path to include related commits" var=#true env=GIT_CLIFF_INCLUDE_PATH {
+    arg <PATTERN>
+}
+flag --exclude-path help="Sets the path to exclude related commits" var=#true env=GIT_CLIFF_EXCLUDE_PATH {
+    arg <PATTERN>
+}
+flag --tag-pattern help="Sets the regex for matching git tags" env=GIT_CLIFF_TAG_PATTERN {
+    arg <PATTERN>
+}
+flag --with-commit help="Sets custom commit messages to include in the changelog" var=#true env=GIT_CLIFF_WITH_COMMIT {
+    arg <MSG>
+}
+flag --with-tag-message help="Sets custom message for the latest release" env=GIT_CLIFF_WITH_TAG_MESSAGE {
+    arg <MSG>
+}
+flag --skip-tags help="Sets the tags to skip in the changelog" env=GIT_CLIFF_SKIP_TAGS {
+    arg <PATTERN>
+}
+flag --ignore-tags help="Sets the tags to ignore in the changelog" env=GIT_CLIFF_IGNORE_TAGS {
+    arg <PATTERN>
+}
+flag --count-tags help="Sets the tags to count in the changelog" env=GIT_CLIFF_COUNT_TAGS {
+    arg <PATTERN>
+}
+flag --limit-tags help="Limits the number of tags to process" env=GIT_CLIFF_LIMIT_TAGS {
+    arg <N>
+}
+flag --skip-commit help="Sets commits that will be skipped in the changelog" var=#true env=GIT_CLIFF_SKIP_COMMIT {
+    arg <SHA1>
+}
+flag "-p --prepend" help="Prepends entries to the given changelog file" env=GIT_CLIFF_PREPEND {
+    arg <PATH>
+}
+flag "-o --output" help="Writes output to the given file" env=GIT_CLIFF_OUTPUT {
+    arg <PATH>
+}
+flag "-t --tag" help="Sets the tag for the latest version" allow_hyphen_values=#true env=GIT_CLIFF_TAG {
+    arg <TAG>
+}
+flag --bump help="Bumps the version for unreleased changes. Optionally with specified version" {
+    arg <BUMP>
+}
+flag --bumped-version help="Prints bumped version for unreleased changes"
+flag "-b --body" help="Sets the template for the changelog body" allow_hyphen_values=#true env=GIT_CLIFF_TEMPLATE {
+    arg <TEMPLATE>
+}
+flag --body-file help="Reads the template for the changelog body from a file" {
+    arg <PATH>
+}
+flag "-l --latest" help="Processes the commits starting from the latest tag"
+flag --current help="Processes the commits that belong to the current tag"
+flag "-u --unreleased" help="Processes the commits that do not belong to a tag"
+flag --topo-order help="Sorts the tags topologically"
+flag --use-branch-tags help="Include only the tags that belong to the current branch"
+flag --no-exec help="Disables the external command execution"
+flag "-x --context" help="Prints changelog context as JSON"
+flag --from-context help="Generates changelog from a JSON context" env=GIT_CLIFF_CONTEXT {
+    arg <PATH>
+}
+flag "-s --strip" help="Strips the given parts from the changelog" {
+    arg <PART> {
+        choices header footer all
+    }
+}
+flag --sort help="Sets sorting of the commits inside sections" default=oldest {
+    arg <SORT> {
+        choices oldest newest
+    }
+}
+flag --github-token help="Sets the GitHub API token" env=GITHUB_TOKEN {
+    arg <TOKEN>
+}
+flag --github-repo help="Sets the GitHub repository" env=GITHUB_REPO {
+    arg "<OWNER/REPO>"
+}
+flag --gitlab-token help="Sets the GitLab API token" env=GITLAB_TOKEN {
+    arg <TOKEN>
+}
+flag --gitlab-repo help="Sets the GitLab repository" env=GITLAB_REPO {
+    arg "<OWNER/REPO>"
+}
+flag --gitea-token help="Sets the Gitea API token" env=GITEA_TOKEN {
+    arg <TOKEN>
+}
+flag --gitea-repo help="Sets the Gitea repository" env=GITEA_REPO {
+    arg "<OWNER/REPO>"
+}
+flag --bitbucket-token help="Sets the Bitbucket API token" env=BITBUCKET_TOKEN {
+    arg <TOKEN>
+}
+flag --bitbucket-repo help="Sets the Bitbucket repository" env=BITBUCKET_REPO {
+    arg "<OWNER/REPO>"
+}
+flag --azure-devops-token help="Sets the Azure DevOps API token" env=AZURE_DEVOPS_TOKEN {
+    arg <TOKEN>
+}
+flag --azure-devops-repo help="Sets the Azure DevOps repository" env=AZURE_DEVOPS_REPO {
+    arg "<OWNER/REPO>"
+}
+flag --http-timeout help="Sets the HTTP timeout for remote metadata requests in seconds" env=GIT_CLIFF_HTTP_TIMEOUT {
+    arg <SECS>
+}
+flag --use-native-tls help="Load TLS certificates from the native certificate store"
+flag --offline help="Disable network access for remote repositories" env=GIT_CLIFF_OFFLINE
+arg "[RANGE]" help="Sets the commit range to process" required=#false
+

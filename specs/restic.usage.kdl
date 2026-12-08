@@ -1,0 +1,692 @@
+// Made by `usage-spec cobra restic restic cmd/restic 'usageRoot()' 'export GOPROXY=https://proxy.golang.org GOFLAGS=-mod=mod; printf "%s\n" "package main" "import (\"github.com/restic/restic/internal/global\"; \"github.com/spf13/cobra\")" "func usageRoot() *cobra.Command { return newRootCommand(&global.Options{}) }" >cmd/restic/zz_root.go; cd cmd/restic'` from nixpkgs#restic 0.20.0.
+version "0.20.0"
+name restic
+bin restic
+about "Backup and restore files"
+long_about "\nrestic is a backup program which allows saving multiple revisions of files and\ndirectories in an encrypted repository stored on different backends.\n\nThe full documentation can be found at https://restic.readthedocs.io/ .\n"
+flag --cacert help="`file` to load root certificates from (default: use system certificates or $RESTIC_CACERT)" global=#true {
+    arg <CACERT>
+}
+flag --cache-dir help="set the cache `directory`. (default: use system default cache directory or $RESTIC_CACHE_DIR)" global=#true {
+    arg <CACHE_DIR>
+}
+flag --cleanup-cache help="auto remove old cache directories" global=#true
+flag --compression help="compression mode (only available for repository format version 2), one of (auto|off|fastest|better|max) (default: $RESTIC_COMPRESSION)" global=#true default=auto {
+    arg <COMPRESSION>
+}
+flag --http-user-agent help="set a http user agent for outgoing http requests (default: $RESTIC_HTTP_USER_AGENT)" global=#true {
+    arg <HTTP_USER_AGENT>
+}
+flag --insecure-no-password help="use an empty password for the repository, must be passed to every restic command (insecure)" global=#true
+flag --insecure-tls help="skip TLS certificate verification when connecting to the repository (insecure)" global=#true
+flag --json help="set output mode to JSON for commands that support it" global=#true
+flag --key-hint help="`key` ID of key to try decrypting first (default: $RESTIC_KEY_HINT)" global=#true {
+    arg <KEY_HINT>
+}
+flag --limit-download help="limits downloads to a maximum `rate` in KiB/s. (default: unlimited)" global=#true default="0" {
+    arg <LIMIT_DOWNLOAD>
+}
+flag --limit-upload help="limits uploads to a maximum `rate` in KiB/s. (default: unlimited)" global=#true default="0" {
+    arg <LIMIT_UPLOAD>
+}
+flag --no-cache help="do not use a local cache" global=#true
+flag --no-extra-verify help="skip additional verification of data before upload (see documentation)" global=#true
+flag --no-lock help="do not lock the repository, this allows some operations on read-only repositories" global=#true
+flag "-o --option" help="set extended option (`key=value`, can be specified multiple times)" global=#true {
+    arg <OPTION>
+}
+flag --pack-size help="set target pack `size` in MiB, created pack files may be larger (default: $RESTIC_PACK_SIZE)" global=#true default="0" {
+    arg <PACK_SIZE>
+}
+flag --password-command help="shell `command` to obtain the repository password from (default: $RESTIC_PASSWORD_COMMAND)" global=#true {
+    arg <PASSWORD_COMMAND>
+}
+flag "-p --password-file" help="`file` to read the repository password from (default: $RESTIC_PASSWORD_FILE)" global=#true {
+    arg <PASSWORD_FILE>
+}
+flag "-q --quiet" help="do not output comprehensive progress report" global=#true
+flag "-r --repo" help="`repository` to backup to or restore from (default: $RESTIC_REPOSITORY)" global=#true {
+    arg <REPO>
+}
+flag --repository-file help="`file` to read the repository location from (default: $RESTIC_REPOSITORY_FILE)" global=#true {
+    arg <REPOSITORY_FILE>
+}
+flag --retry-lock help="retry to lock the repository if it is already locked, takes a value like 5m or 2h (default: no retries)" global=#true default="0s" {
+    arg <RETRY_LOCK>
+}
+flag --stuck-request-timeout help="`duration` after which to retry stuck requests" global=#true default="5m0s" {
+    arg <STUCK_REQUEST_TIMEOUT>
+}
+flag --tls-client-cert help="path to a `file` containing PEM encoded TLS client certificate and private key (default: $RESTIC_TLS_CLIENT_CERT)" global=#true {
+    arg <TLS_CLIENT_CERT>
+}
+flag "-v --verbose" help="be verbose (specify multiple times or a level using --verbose=n``, max level/times is 2)" var=#true global=#true count=#true
+cmd backup help="Create a new backup of files and/or directories" {
+    long_help "\nThe \"backup\" command creates a new snapshot and saves the files and directories\ngiven as the arguments.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was a fatal error (no snapshot created).\nExit status is 3 if some source data could not be read (incomplete snapshot created).\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n"
+    flag "-n --dry-run" help="do not upload or write any data, just show what would be done"
+    flag "-e --exclude" help="exclude a `pattern` (can be specified multiple times)" {
+        arg <EXCLUDE>
+    }
+    flag --exclude-caches help="excludes cache directories that are marked with a CACHEDIR.TAG file. See https://bford.info/cachedir/ for the Cache Directory Tagging Standard"
+    flag --exclude-file help="read exclude patterns from a `file` (can be specified multiple times)" {
+        arg <EXCLUDE_FILE>
+    }
+    flag --exclude-if-present help="takes `filename[:header]`, exclude contents of directories containing filename (except filename itself) if header of that file is as provided (can be specified multiple times)" {
+        arg <EXCLUDE_IF_PRESENT>
+    }
+    flag --exclude-larger-than help="max `size` of the files to be backed up (allowed suffixes: k/K, m/M, g/G, t/T)" {
+        arg <EXCLUDE_LARGER_THAN>
+    }
+    flag --files-from help="read the files to backup from `file` (can be combined with file args; can be specified multiple times)" {
+        arg <FILES_FROM>
+    }
+    flag --files-from-raw help="read the files to backup from `file` (can be combined with file args; can be specified multiple times)" {
+        arg <FILES_FROM_RAW>
+    }
+    flag --files-from-verbatim help="read the files to backup from `file` (can be combined with file args; can be specified multiple times)" {
+        arg <FILES_FROM_VERBATIM>
+    }
+    flag "-f --force" help="force re-reading the source files/directories (overrides the \"parent\" flag)"
+    flag "-g --group-by" help="`group` snapshots by host, paths and/or tags, separated by comma (disable grouping with '')" default="host,paths" {
+        arg <GROUP_BY>
+    }
+    flag "-H --host" help="set the `hostname` for the snapshot manually (default: $RESTIC_HOST). To prevent an expensive rescan use the \"parent\" flag" {
+        arg <HOST>
+    }
+    flag --hostname help="set the `hostname` for the snapshot manually" hide=#true deprecated="use --host" {
+        arg <HOSTNAME>
+    }
+    flag --iexclude help="same as --exclude `pattern` but ignores the casing of filenames" {
+        arg <IEXCLUDE>
+    }
+    flag --iexclude-file help="same as --exclude-file but ignores casing of `file`names in patterns" {
+        arg <IEXCLUDE_FILE>
+    }
+    flag --ignore-ctime help="ignore ctime changes when checking for modified files (default: $RESTIC_IGNORE_CTIME or false)"
+    flag --ignore-inode help="ignore inode number and ctime changes when checking for modified files (default: $RESTIC_IGNORE_INODE or false)"
+    flag --no-scan help="do not run scanner to estimate size of backup"
+    flag "-x --one-file-system" help="exclude other file systems, don't cross filesystem boundaries and subvolumes"
+    flag --parent help="use this parent `snapshot` (default: latest snapshot in the group determined by --group-by and not newer than the timestamp determined by --time)" {
+        arg <PARENT>
+    }
+    flag --read-concurrency help="read `n` files concurrently (default: $RESTIC_READ_CONCURRENCY or 2)" default="0" {
+        arg <READ_CONCURRENCY>
+    }
+    flag --skip-if-unchanged help="skip snapshot creation if identical to parent snapshot"
+    flag --stdin help="read backup from stdin"
+    flag --stdin-filename help="`filename` to use when reading from stdin" default=stdin {
+        arg <STDIN_FILENAME>
+    }
+    flag --stdin-from-command help="interpret arguments as command to execute and store its stdout"
+    flag --tag help="add `tags` for the new snapshot in the format `tag[,tag,...]` (can be specified multiple times)" {
+        arg <TAG>
+    }
+    flag --time help="`time` of the backup (ex. '2012-11-01 22:08:41') (default: now)" {
+        arg <TIME>
+    }
+    flag --with-atime help="store the atime for all files and directories"
+    arg "[FILE/DIR]" required=#false
+}
+cmd cache help="Operate on local cache directories" {
+    long_help "\nThe \"cache\" command allows listing and cleaning local cache directories.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\n"
+    flag --cleanup help="remove old cache directories"
+    flag --max-age help="max age in `days` for cache directories to be considered old" default="30" {
+        arg <MAX_AGE>
+    }
+    flag --no-size help="do not output the size of the cache directories"
+}
+cmd cat help="Print internal objects to stdout" {
+    long_help "\nThe \"cat\" command is used to print internal objects to stdout.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n"
+}
+cmd check help="Check the repository for errors" {
+    long_help "\nThe \"check\" command tests the repository for errors and reports any errors it\nfinds.\n\nBy default, check verifies the structural consistency and integrity of\nsnapshots, trees and pack files. To also verify the integrity of the actual\nbacked-up data, use the --read-data or --read-data-subset flags.\n\nBy default, check creates a new temporary cache directory to verify data.\nTo reuse the existing cache, use the --with-cache flag.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n"
+    flag --check-unused help="find unused blobs" hide=#true deprecated="`--check-unused` is deprecated and will be ignored"
+    flag "-H --host" help="only consider snapshots for this `host` (can be specified multiple times, use empty string to unset default value) (default: $RESTIC_HOST)" {
+        arg <HOST>
+    }
+    flag --path help="only consider snapshots including this (absolute) `path` (can be specified multiple times, snapshots must include all specified paths)" {
+        arg <PATH>
+    }
+    flag --read-data help="read all data blobs"
+    flag --read-data-subset help="read a `subset` of data packs, specified as 'n/t' for specific part, or either 'x%' or 'x.y%' or a size in bytes with suffixes k/K, m/M, g/G, t/T for a random subset" {
+        arg <READ_DATA_SUBSET>
+    }
+    flag --tag help="only consider snapshots including `tag[,tag,...]` (can be specified multiple times)" {
+        arg <TAG>
+    }
+    flag --with-cache help="use existing cache, only read uncached data from repository"
+}
+cmd copy help="Copy snapshots from one repository to another" {
+    long_help "\nThe \"copy\" command copies one or more snapshots from one repository to another.\n\nNOTE: This process will have to both download (read) and upload (write) the\nentire snapshot(s) due to the different encryption keys used in the source and\ndestination repositories. This /may incur higher bandwidth usage and costs/ than\nexpected during normal backup runs.\n\nNOTE: The copying process does not re-chunk files, which may break deduplication\nbetween the files copied and files already stored in the destination repository.\nThis means that copied files, which existed in both the source and destination\nrepository, /may occupy up to twice their space/ in the destination repository.\nThis can be mitigated by the \"--copy-chunker-params\" option when initializing a\nnew destination repository using the \"init\" command.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n"
+    flag --from-insecure-no-password help="use an empty password for the source repository (insecure)"
+    flag --from-key-hint help="key ID of key to try decrypting the source repository first (default: $RESTIC_FROM_KEY_HINT)" {
+        arg <FROM_KEY_HINT>
+    }
+    flag --from-password-command help="shell `command` to obtain the source repository password from (default: $RESTIC_FROM_PASSWORD_COMMAND)" {
+        arg <FROM_PASSWORD_COMMAND>
+    }
+    flag --from-password-file help="`file` to read the source repository password from (default: $RESTIC_FROM_PASSWORD_FILE)" {
+        arg <FROM_PASSWORD_FILE>
+    }
+    flag --from-repo help="source `repository` to copy snapshots from (default: $RESTIC_FROM_REPOSITORY)" {
+        arg <FROM_REPO>
+    }
+    flag --from-repository-file help="`file` from which to read the source repository location to copy snapshots from (default: $RESTIC_FROM_REPOSITORY_FILE)" {
+        arg <FROM_REPOSITORY_FILE>
+    }
+    flag "-H --host" help="only consider snapshots for this `host` (can be specified multiple times, use empty string to unset default value) (default: $RESTIC_HOST)" {
+        arg <HOST>
+    }
+    flag --key-hint2 help="key ID of key to try decrypting the destination repository first (default: $RESTIC_KEY_HINT2)" hide=#true {
+        arg <KEY_HINT2>
+    }
+    flag --password-command2 help="shell `command` to obtain the destination repository password from (default: $RESTIC_PASSWORD_COMMAND2)" hide=#true {
+        arg <PASSWORD_COMMAND2>
+    }
+    flag --password-file2 help="`file` to read the destination repository password from (default: $RESTIC_PASSWORD_FILE2)" hide=#true {
+        arg <PASSWORD_FILE2>
+    }
+    flag --path help="only consider snapshots including this (absolute) `path` (can be specified multiple times, snapshots must include all specified paths)" {
+        arg <PATH>
+    }
+    flag --repo2 help="destination `repository` to copy snapshots from (default: $RESTIC_REPOSITORY2)" hide=#true deprecated="use --repo or --from-repo instead" {
+        arg <REPO2>
+    }
+    flag --repository-file2 help="`file` from which to read the destination repository location to copy snapshots from (default: $RESTIC_REPOSITORY_FILE2)" hide=#true deprecated="use --repository-file or --from-repository-file instead" {
+        arg <REPOSITORY_FILE2>
+    }
+    flag --tag help="only consider snapshots including `tag[,tag,...]` (can be specified multiple times)" {
+        arg <TAG>
+    }
+}
+cmd diff help="Show differences between two snapshots" {
+    long_help "\nThe \"diff\" command shows differences from the first to the second snapshot. The\nfirst characters in each line display what has happened to a particular file or\ndirectory:\n\n* +  The item was added\n* -  The item was removed\n* U  The metadata (access mode, timestamps, ...) for the item was updated\n* M  The file's content was modified\n* T  The type was changed, e.g. a file was made a symlink\n* ?  Bitrot detected: The file's content has changed but all metadata is the same\n\nMetadata comparison will likely not work if a backup was created using the\n'--ignore-inode' or '--ignore-ctime' option.\n\nTo only compare files in specific subfolders, you can use the\n\"snapshotID:subfolder\" syntax, where \"subfolder\" is a path within the\nsnapshot tree as shown by \"restic ls\".\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n"
+    flag --metadata help="print changes in metadata"
+}
+cmd dump help="Print backed-up files or folders to stdout" {
+    long_help "\nThe \"dump\" command extracts files from a snapshot from the repository. If a\nsingle file is selected, it prints its contents to stdout. Folders are output\nas a tar (default) or zip file containing the contents of the specified folder.\nPass \"/\" as file name to dump the whole snapshot as an archive file.\n\nThe special snapshotID \"latest\" can be used to use the latest snapshot in the\nrepository.\n\nTo include the folder content at the root of the archive, you can use the\n\"snapshotID:subfolder\" syntax, where \"subfolder\" is a path within the\nsnapshot tree as shown by \"restic ls\".\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n"
+    flag "-a --archive" help="set archive `format` as \"tar\" or \"zip\"" default=tar {
+        arg <ARCHIVE>
+    }
+    flag "-H --host" help="only consider snapshots for this `host`, when snapshot ID \"latest\" is given (can be specified multiple times, use empty string to unset default value) (default: $RESTIC_HOST)" {
+        arg <HOST>
+    }
+    flag --path help="only consider snapshots including this (absolute) `path`, when snapshot ID \"latest\" is given (can be specified multiple times, snapshots must include all specified paths)" {
+        arg <PATH>
+    }
+    flag --tag help="only consider snapshots including `tag[,tag,...]`, when snapshot ID \"latest\" is given (can be specified multiple times)" {
+        arg <TAG>
+    }
+    flag "-t --target" help="write the output to target `path`" {
+        arg <TARGET>
+    }
+}
+cmd features help="Print list of feature flags" {
+    long_help "\nThe \"features\" command prints a list of supported feature flags.\n\nTo pass feature flags to restic, set the RESTIC_FEATURES environment variable\nto \"featureA=true,featureB=false\". Specifying an unknown feature flag is an error.\n\nA feature can either be in alpha, beta, stable or deprecated state.\nAn _alpha_ feature is disabled by default and may change in arbitrary ways between restic versions or be removed.\nA _beta_ feature is enabled by default, but still can change in minor ways or be removed.\nA _stable_ feature is always enabled and cannot be disabled. The flag will be removed in a future restic version.\nA _deprecated_ feature is always disabled and cannot be enabled. The flag will be removed in a future restic version.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\n"
+}
+cmd find help="Find a file, a directory or restic IDs" {
+    long_help "\nThe \"find\" command searches for files or directories in snapshots stored in the\nrepository. It can also be used to search for restic blobs, trees or pack\nfiles for troubleshooting.\n\nThe default sort option for the snapshots is youngest to oldest. To sort the\noutput from oldest to youngest specify --reverse.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n"
+    flag --blob help="pattern is a blob-ID"
+    flag "-H --host" help="only consider snapshots for this `host` (can be specified multiple times, use empty string to unset default value) (default: $RESTIC_HOST)" {
+        arg <HOST>
+    }
+    flag --human-readable help="print sizes in human readable format"
+    flag "-i --ignore-case" help="ignore case for pattern"
+    flag "-l --long" help="use a long listing format showing size and mode"
+    flag "-N --newest" help="newest modification date/time" {
+        arg <NEWEST>
+    }
+    flag "-O --oldest" help="oldest modification date/time" {
+        arg <OLDEST>
+    }
+    flag --pack help="pattern is a pack-ID"
+    flag --path help="only consider snapshots including this (absolute) `path` (can be specified multiple times, snapshots must include all specified paths)" {
+        arg <PATH>
+    }
+    flag "-R --reverse" help="reverse sort order oldest to newest"
+    flag --show-pack-id help="display the pack-ID the blobs belong to (with --blob or --tree)"
+    flag "-s --snapshot" help="snapshot `id` to search in (can be given multiple times)" {
+        arg <SNAPSHOT>
+    }
+    flag --tag help="only consider snapshots including `tag[,tag,...]` (can be specified multiple times)" {
+        arg <TAG>
+    }
+    flag --tree help="pattern is a tree-ID"
+    example "restic find config.json\nrestic find --json \"*.yml\" \"*.json\"\nrestic find --json --blob 420f620f b46ebe8a ddd38656\nrestic find --show-pack-id --blob 420f620f\nrestic find --tree 577c2bc9 f81f2e22 a62827a9\nrestic find --pack 025c1d06"
+}
+cmd forget help="Remove snapshots from the repository" {
+    long_help "\nThe \"forget\" command removes snapshots according to a policy. All snapshots are\nfirst divided into groups according to \"--group-by\", and after that the policy\nspecified by the \"--keep-*\" options is applied to each group individually.\nIf there are not enough snapshots to keep one for each duration related\n\"--keep-{within-,}*\" option, the oldest snapshot in the group is kept\nadditionally.\n\nPlease note that this command really only deletes the snapshot object in the\nrepository, which is a reference to data stored there. In order to remove the\nunreferenced data after \"forget\" was run successfully, see the \"prune\" command.\n\nPlease also read the documentation for \"forget\" to learn about some important\nsecurity considerations.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 3 if there was an error removing one or more snapshots.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n"
+    flag "-l --keep-last" help="keep the last `n` snapshots (use 'unlimited' to keep all snapshots)" default="0" {
+        arg <KEEP_LAST>
+    }
+    flag "-H --keep-hourly" help="keep the last `n` hourly snapshots (use 'unlimited' to keep all hourly snapshots)" default="0" {
+        arg <KEEP_HOURLY>
+    }
+    flag "-d --keep-daily" help="keep the last `n` daily snapshots (use 'unlimited' to keep all daily snapshots)" default="0" {
+        arg <KEEP_DAILY>
+    }
+    flag "-w --keep-weekly" help="keep the last `n` weekly snapshots (use 'unlimited' to keep all weekly snapshots)" default="0" {
+        arg <KEEP_WEEKLY>
+    }
+    flag "-m --keep-monthly" help="keep the last `n` monthly snapshots (use 'unlimited' to keep all monthly snapshots)" default="0" {
+        arg <KEEP_MONTHLY>
+    }
+    flag "-y --keep-yearly" help="keep the last `n` yearly snapshots (use 'unlimited' to keep all yearly snapshots)" default="0" {
+        arg <KEEP_YEARLY>
+    }
+    flag --keep-within help="keep snapshots that are newer than `duration` (eg. 1y5m7d2h) relative to the latest snapshot" {
+        arg <KEEP_WITHIN>
+    }
+    flag --keep-within-hourly help="keep hourly snapshots that are newer than `duration` (eg. 1y5m7d2h) relative to the latest snapshot" {
+        arg <KEEP_WITHIN_HOURLY>
+    }
+    flag --keep-within-daily help="keep daily snapshots that are newer than `duration` (eg. 1y5m7d2h) relative to the latest snapshot" {
+        arg <KEEP_WITHIN_DAILY>
+    }
+    flag --keep-within-weekly help="keep weekly snapshots that are newer than `duration` (eg. 1y5m7d2h) relative to the latest snapshot" {
+        arg <KEEP_WITHIN_WEEKLY>
+    }
+    flag --keep-within-monthly help="keep monthly snapshots that are newer than `duration` (eg. 1y5m7d2h) relative to the latest snapshot" {
+        arg <KEEP_WITHIN_MONTHLY>
+    }
+    flag --keep-within-yearly help="keep yearly snapshots that are newer than `duration` (eg. 1y5m7d2h) relative to the latest snapshot" {
+        arg <KEEP_WITHIN_YEARLY>
+    }
+    flag --keep-tag help="keep snapshots with this `taglist` (can be specified multiple times)" {
+        arg <KEEP_TAG>
+    }
+    flag --unsafe-allow-remove-all help="allow deleting all snapshots of a snapshot group"
+    flag --hostname help="only consider snapshots with the given `hostname` (can be specified multiple times)" hide=#true deprecated="use --host" {
+        arg <HOSTNAME>
+    }
+    flag --host help="only consider snapshots for this `host` (can be specified multiple times, use empty string to unset default value) (default: $RESTIC_HOST)" {
+        arg <HOST>
+    }
+    flag --tag help="only consider snapshots including `tag[,tag,...]` (can be specified multiple times)" {
+        arg <TAG>
+    }
+    flag --path help="only consider snapshots including this (absolute) `path` (can be specified multiple times, snapshots must include all specified paths)" {
+        arg <PATH>
+    }
+    flag "-c --compact" help="use compact output format"
+    flag "-g --group-by" help="`group` snapshots by host, paths and/or tags, separated by comma (disable grouping with '')" default="host,paths" {
+        arg <GROUP_BY>
+    }
+    flag "-n --dry-run" help="do not delete anything, just print what would be done"
+    flag --prune help="automatically run the 'prune' command if snapshots have been removed"
+    flag --max-unused help="tolerate given `limit` of unused data (absolute value in bytes with suffixes k/K, m/M, g/G, t/T, a value in % or the word 'unlimited')" default="5%" {
+        arg <MAX_UNUSED>
+    }
+    flag --max-repack-size help="stop after repacking this much data in total (allowed suffixes for `size`: k/K, m/M, g/G, t/T)" {
+        arg <MAX_REPACK_SIZE>
+    }
+    flag --repack-cacheable-only help="only repack packs which are cacheable"
+    flag --repack-small help="deprecated. Use --repack-smaller-than to specify a minimum size" hide=#true deprecated="small files are automatically repacked. Use --repack-smaller-than to specify a minimum size"
+    flag --repack-uncompressed help="repack all uncompressed data"
+    flag --repack-smaller-than help="pack `below-limit` packfiles (allowed suffixes: k/K, m/M, g/G, t/T)" {
+        arg <REPACK_SMALLER_THAN>
+    }
+    arg "[...]" required=#false
+}
+cmd generate help="Generate manual pages and auto-completion files (bash, fish, zsh, powershell)" {
+    long_help "\nThe \"generate\" command writes automatically generated files (like the man pages\nand the auto-completion files for bash, fish, powershell and zsh).\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\n"
+    flag --bash-completion help="write bash completion `file` (`-` for stdout)" {
+        arg <BASH_COMPLETION>
+    }
+    flag --fish-completion help="write fish completion `file` (`-` for stdout)" {
+        arg <FISH_COMPLETION>
+    }
+    flag --man help="write man pages to `directory`" {
+        arg <MAN>
+    }
+    flag --powershell-completion help="write powershell completion `file` (`-` for stdout)" {
+        arg <POWERSHELL_COMPLETION>
+    }
+    flag --zsh-completion help="write zsh completion `file` (`-` for stdout)" {
+        arg <ZSH_COMPLETION>
+    }
+}
+cmd init help="Initialize a new repository" {
+    long_help "\nThe \"init\" command initializes a new repository.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\n"
+    flag --copy-chunker-params help="copy chunker parameters from the secondary repository (useful with the copy command)"
+    flag --from-insecure-no-password help="use an empty password for the source repository (insecure)"
+    flag --from-key-hint help="key ID of key to try decrypting the source repository first (default: $RESTIC_FROM_KEY_HINT)" {
+        arg <FROM_KEY_HINT>
+    }
+    flag --from-password-command help="shell `command` to obtain the source repository password from (default: $RESTIC_FROM_PASSWORD_COMMAND)" {
+        arg <FROM_PASSWORD_COMMAND>
+    }
+    flag --from-password-file help="`file` to read the source repository password from (default: $RESTIC_FROM_PASSWORD_FILE)" {
+        arg <FROM_PASSWORD_FILE>
+    }
+    flag --from-repo help="source `repository` to copy chunker parameters from (default: $RESTIC_FROM_REPOSITORY)" {
+        arg <FROM_REPO>
+    }
+    flag --from-repository-file help="`file` from which to read the source repository location to copy chunker parameters from (default: $RESTIC_FROM_REPOSITORY_FILE)" {
+        arg <FROM_REPOSITORY_FILE>
+    }
+    flag --key-hint2 help="key ID of key to try decrypting the secondary repository first (default: $RESTIC_KEY_HINT2)" hide=#true {
+        arg <KEY_HINT2>
+    }
+    flag --password-command2 help="shell `command` to obtain the secondary repository password from (default: $RESTIC_PASSWORD_COMMAND2)" hide=#true {
+        arg <PASSWORD_COMMAND2>
+    }
+    flag --password-file2 help="`file` to read the secondary repository password from (default: $RESTIC_PASSWORD_FILE2)" hide=#true {
+        arg <PASSWORD_FILE2>
+    }
+    flag --repo2 help="secondary `repository` to copy chunker parameters from (default: $RESTIC_REPOSITORY2)" hide=#true deprecated="use --repo or --from-repo instead" {
+        arg <REPO2>
+    }
+    flag --repository-file2 help="`file` from which to read the secondary repository location to copy chunker parameters from (default: $RESTIC_REPOSITORY_FILE2)" hide=#true deprecated="use --repository-file or --from-repository-file instead" {
+        arg <REPOSITORY_FILE2>
+    }
+    flag --repository-version help="repository format version to use, allowed values are a format version, 'latest' and 'stable'" default=stable {
+        arg <REPOSITORY_VERSION>
+    }
+}
+cmd key subcommand_required=#true help="Manage keys (passwords)" {
+    long_help "\nThe \"key\" command allows you to set multiple access keys or passwords\nper repository.\n\t"
+    cmd add help="Add a new key (password) to the repository; returns the new key ID" {
+        long_help "\nThe \"key add\" command creates a new key and validates the key. Returns the new key ID.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n\t"
+        flag --host help="the hostname for new key" {
+            arg <HOST>
+        }
+        flag --new-insecure-no-password help="add an empty password for the repository (insecure)"
+        flag --new-password-file help="`file` from which to read the new password" {
+            arg <NEW_PASSWORD_FILE>
+        }
+        flag --user help="the username for new key" {
+            arg <USER>
+        }
+    }
+    cmd list help="List keys (passwords)" {
+        long_help "\nThe \"key list\" command lists all the keys (passwords) associated with the repository.\nReturns the key ID, username, hostname, created time and if it's the current key being\nused to access the repository.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n\t"
+    }
+    cmd passwd help="Change key (password); creates a new key ID and removes the old key ID, returns new key ID" {
+        long_help "\nThe \"key passwd\" command creates a new key, validates the key and removes the old key ID.\nReturns the new key ID.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n\t"
+        flag --host help="the hostname for new key" {
+            arg <HOST>
+        }
+        flag --new-insecure-no-password help="add an empty password for the repository (insecure)"
+        flag --new-password-file help="`file` from which to read the new password" {
+            arg <NEW_PASSWORD_FILE>
+        }
+        flag --user help="the username for new key" {
+            arg <USER>
+        }
+    }
+    cmd remove help="Remove key ID (password) from the repository" {
+        long_help "\nThe \"key remove\" command removes the selected key ID. It does not allow removing the\ncurrent key being used to access the repository.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n\t"
+        arg "[ID]" required=#false
+    }
+}
+cmd list help="List objects in the repository" {
+    long_help "\nThe \"list\" command allows listing objects in the repository based on type.\nThe \"list packs snapshotID\" variant accepts one snapshotID and lists all packfiles\nused by this snapshot.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n"
+}
+cmd ls help="List files in a snapshot" {
+    long_help "\nThe \"ls\" command lists files and directories in a snapshot.\n\nThe special snapshot ID \"latest\" can be used to list files and\ndirectories of the latest snapshot in the repository. The\n--host flag can be used in conjunction to select the latest\nsnapshot originating from a certain host only.\n\nFile listings can optionally be filtered by directories. Any\npositional arguments after the snapshot ID are interpreted as\nabsolute directory paths, and only files inside those directories\nwill be listed. If the --recursive flag is used, then the filter\nwill allow traversing into matching directories' subfolders.\nAny directory paths specified must be absolute (starting with\na path separator); paths use the forward slash '/' as separator.\n\nFile listings can be sorted by specifying --sort followed by one of the\nsort specifiers '(name|size|time=mtime|atime|ctime|extension)'.\nThe sorting can be reversed by specifying --reverse.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n"
+    flag "-H --host" help="only consider snapshots for this `host`, when snapshot ID \"latest\" is given (can be specified multiple times, use empty string to unset default value) (default: $RESTIC_HOST)" {
+        arg <HOST>
+    }
+    flag --human-readable help="print sizes in human readable format"
+    flag "-l --long" help="use a long listing format showing size and mode"
+    flag --ncdu help="output NCDU export format (pipe into 'ncdu -f -')"
+    flag --path help="only consider snapshots including this (absolute) `path`, when snapshot ID \"latest\" is given (can be specified multiple times, snapshots must include all specified paths)" {
+        arg <PATH>
+    }
+    flag --recursive help="include files in subfolders of the listed directories"
+    flag --reverse help="reverse sorted output"
+    flag "-s --sort" help="sort output by (name|size|time=mtime|atime|ctime|extension)" default=name {
+        arg <SORT>
+    }
+    flag --tag help="only consider snapshots including `tag[,tag,...]`, when snapshot ID \"latest\" is given (can be specified multiple times)" {
+        arg <TAG>
+    }
+    arg "[dir...]" required=#false
+}
+cmd migrate help="Apply migrations" {
+    long_help "\nThe \"migrate\" command checks which migrations can be applied for a repository\nand prints a list with available migration names. If one or more migration\nnames are specified, these migrations are applied.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n"
+    flag "-f --force" help="apply a migration a second time"
+    arg "[...]" required=#false
+}
+cmd mount help="Mount the repository" {
+    long_help "\nThe \"mount\" command mounts the repository read-only via FUSE at the given\nmountpoint.\n\nSnapshot Directories\n====================\n\nIf you need a different template for directories that contain snapshots,\nyou can pass a time template via --time-template and path templates via\n--path-template.\n\nExample time template without colons:\n\n    --time-template \"2006-01-02_15-04-05\"\n\nYou need to specify a sample format for exactly the following timestamp:\n\n    Mon Jan 2 15:04:05 -0700 MST 2006\n\nFor details please see the documentation for time.Format() at:\n  https://godoc.org/time#Time.Format\n\nFor path templates, you can use the following patterns which will be replaced:\n    %i by short snapshot ID\n    %I by long snapshot ID\n    %u by username\n    %h by hostname\n    %t by tags\n    %T by timestamp as specified by --time-template\n\nThe default path templates are:\n    \"ids/%i\"\n    \"snapshots/%T\"\n    \"hosts/%h/%T\"\n    \"tags/%t/%T\"\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n"
+    flag --allow-other help="allow other users to access the data in the mounted directory"
+    flag "-H --host" help="only consider snapshots for this `host` (can be specified multiple times, use empty string to unset default value) (default: $RESTIC_HOST)" {
+        arg <HOST>
+    }
+    flag --no-default-permissions help="for 'allow-other', ignore Unix permissions and allow users to read all snapshot files"
+    flag --owner-root help="use 'root' as the owner of files and dirs"
+    flag --path help="only consider snapshots including this (absolute) `path` (can be specified multiple times, snapshots must include all specified paths)" {
+        arg <PATH>
+    }
+    flag --path-template help="set `template` for path names (can be specified multiple times)" {
+        arg <PATH_TEMPLATE>
+    }
+    flag --snapshot-template help="set `template` to use for snapshot dirs" hide=#true deprecated="use --time-template" default="2006-01-02T15:04:05Z07:00" {
+        arg <SNAPSHOT_TEMPLATE>
+    }
+    flag --tag help="only consider snapshots including `tag[,tag,...]` (can be specified multiple times)" {
+        arg <TAG>
+    }
+    flag --time-template help="set `template` to use for times" default="2006-01-02T15:04:05Z07:00" {
+        arg <TIME_TEMPLATE>
+    }
+}
+cmd options help="Print list of extended options" {
+    long_help "\nThe \"options\" command prints a list of extended options.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\n"
+}
+cmd prune help="Remove unneeded data from the repository" {
+    long_help "\nThe \"prune\" command checks the repository and removes data that is not\nreferenced and therefore not needed any more.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n"
+    flag "-n --dry-run" help="do not modify the repository, just print what would be done"
+    flag --max-repack-size help="stop after repacking this much data in total (allowed suffixes for `size`: k/K, m/M, g/G, t/T)" {
+        arg <MAX_REPACK_SIZE>
+    }
+    flag --max-unused help="tolerate given `limit` of unused data (absolute value in bytes with suffixes k/K, m/M, g/G, t/T, a value in % or the word 'unlimited')" default="5%" {
+        arg <MAX_UNUSED>
+    }
+    flag --repack-cacheable-only help="only repack packs which are cacheable"
+    flag --repack-small help="deprecated. Use --repack-smaller-than to specify a minimum size" hide=#true deprecated="small files are automatically repacked. Use --repack-smaller-than to specify a minimum size"
+    flag --repack-smaller-than help="pack `below-limit` packfiles (allowed suffixes: k/K, m/M, g/G, t/T)" {
+        arg <REPACK_SMALLER_THAN>
+    }
+    flag --repack-uncompressed help="repack all uncompressed data"
+    flag --unsafe-recover-no-free-space help="UNSAFE, READ THE DOCUMENTATION BEFORE USING! Try to recover a repository stuck with no free space. Do not use without trying out 'prune --max-repack-size 0' first." {
+        arg <UNSAFE_RECOVER_NO_FREE_SPACE>
+    }
+}
+cmd rebuild-index help="Build a new index" deprecated="Use \"repair index\" instead" {
+    long_help "\nThe \"repair index\" command creates a new index based on the pack files in the\nrepository.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n"
+    flag --read-all-packs help="read all pack files to generate new index from scratch"
+}
+cmd recover help="Recover data from the repository not referenced by snapshots" {
+    long_help "\nThe \"recover\" command builds a new snapshot from all directories it can find in\nthe raw data of the repository which are not referenced in an existing snapshot.\nIt can be used if, for example, a snapshot has been removed by accident with \"forget\".\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n"
+}
+cmd repair subcommand_required=#true help="Repair the repository" {
+    long_help "\nThe \"repair\" command repairs damaged repositories. It provides subcommands to\nrebuild the index, salvage damaged pack files, and repair broken snapshots.\n"
+    cmd index help="Build a new index" {
+        long_help "\nThe \"repair index\" command creates a new index based on the pack files in the\nrepository.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n"
+        flag --read-all-packs help="read all pack files to generate new index from scratch"
+    }
+    cmd packs help="Salvage damaged pack files" {
+        long_help "\nThe \"repair packs\" command extracts intact blobs from the specified pack files, rebuilds\nthe index to remove the damaged pack files and removes the pack files from the repository.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n"
+        arg "[packIDs...]" required=#false
+    }
+    cmd snapshots help="Repair snapshots" {
+        long_help "\nThe \"repair snapshots\" command repairs broken snapshots. It scans the given\nsnapshots and generates new ones with damaged directories and file contents\nremoved. If the broken snapshots are deleted, a prune run will be able to\nclean up the repository.\n\nThe command depends on a correct index, thus make sure to run \"repair index\"\nfirst!\n\n\nWARNING\n=======\n\nRepairing and deleting broken snapshots causes data loss! It will remove broken\ndirectories and modify broken files in the modified snapshots.\n\nIf the contents of directories and files are still available, the better option\nis to run \"backup\" which in that case is able to heal existing snapshots. Only\nuse the \"repair snapshots\" command if you need to recover an old and broken\nsnapshot!\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n"
+        flag "-n --dry-run" help="do not do anything, just print what would be done"
+        flag --forget help="remove original snapshots after creating new ones"
+        flag "-H --host" help="only consider snapshots for this `host` (can be specified multiple times, use empty string to unset default value) (default: $RESTIC_HOST)" {
+            arg <HOST>
+        }
+        flag --path help="only consider snapshots including this (absolute) `path` (can be specified multiple times, snapshots must include all specified paths)" {
+            arg <PATH>
+        }
+        flag --tag help="only consider snapshots including `tag[,tag,...]` (can be specified multiple times)" {
+            arg <TAG>
+        }
+        arg "[...]" required=#false
+    }
+}
+cmd restore help="Extract the data from a snapshot" {
+    long_help "\nThe \"restore\" command extracts the data from a snapshot from the repository to\na directory.\n\nThe special snapshotID \"latest\" can be used to restore the latest snapshot in the\nrepository.\n\nTo only restore a specific subfolder, you can use the \"snapshotID:subfolder\"\nsyntax, where \"subfolder\" is a path within the snapshot tree as shown by\n\"restic ls\".\n\nPOSIX ACLs are always restored by their numeric value, while file ownership can optionally be restored by name instead of numeric value.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n"
+    flag --delete help="delete files from target directory if they do not exist in snapshot. Use '--dry-run -vv' to check what would be deleted"
+    flag --dry-run help="do not write any data, just show what would be done"
+    flag "-e --exclude" help="exclude a `pattern` (can be specified multiple times)" {
+        arg <EXCLUDE>
+    }
+    flag --exclude-file help="read exclude patterns from a `file` (can be specified multiple times)" {
+        arg <EXCLUDE_FILE>
+    }
+    flag --exclude-xattr help="exclude xattr by `pattern` (can be specified multiple times)" {
+        arg <EXCLUDE_XATTR>
+    }
+    flag "-H --host" help="only consider snapshots for this `host`, when snapshot ID \"latest\" is given (can be specified multiple times, use empty string to unset default value) (default: $RESTIC_HOST)" {
+        arg <HOST>
+    }
+    flag --iexclude help="same as --exclude `pattern` but ignores the casing of filenames" {
+        arg <IEXCLUDE>
+    }
+    flag --iexclude-file help="same as --exclude-file but ignores casing of `file`names in patterns" {
+        arg <IEXCLUDE_FILE>
+    }
+    flag --iinclude help="same as --include `pattern` but ignores the casing of filenames" {
+        arg <IINCLUDE>
+    }
+    flag --iinclude-file help="same as --include-file but ignores casing of `file`names in patterns" {
+        arg <IINCLUDE_FILE>
+    }
+    flag "-i --include" help="include a `pattern` (can be specified multiple times)" {
+        arg <INCLUDE>
+    }
+    flag --include-file help="read include patterns from a `file` (can be specified multiple times)" {
+        arg <INCLUDE_FILE>
+    }
+    flag --include-xattr help="include xattr by `pattern` (can be specified multiple times)" {
+        arg <INCLUDE_XATTR>
+    }
+    flag --overwrite help="overwrite behavior, one of (always|if-changed|if-newer|never)" default=always {
+        arg <OVERWRITE>
+    }
+    flag --ownership-by-name help="restore file ownership by user name and group name (except POSIX ACLs)"
+    flag --path help="only consider snapshots including this (absolute) `path`, when snapshot ID \"latest\" is given (can be specified multiple times, snapshots must include all specified paths)" {
+        arg <PATH>
+    }
+    flag --sparse help="restore files as sparse"
+    flag --tag help="only consider snapshots including `tag[,tag,...]`, when snapshot ID \"latest\" is given (can be specified multiple times)" {
+        arg <TAG>
+    }
+    flag "-t --target" help="directory to extract data to" {
+        arg <TARGET>
+    }
+    flag --verify help="verify restored files content"
+}
+cmd rewrite help="Rewrite snapshots to exclude files or change metadata" {
+    long_help "\nThe \"rewrite\" command creates new snapshots from existing ones. You can use\nexclude or include filters to control which files are included in the new\nsnapshots. Unless --new-host or --new-time is specified, metadata (time, host,\ntags) is preserved.\n\nThe snapshots to rewrite are specified using the --host, --tag and --path options,\nor by providing a list of snapshot IDs. Please note that specifying neither any of\nthese options nor a snapshot ID will cause the command to rewrite all snapshots.\n\nThe special tag 'rewrite' will be added to the new snapshots to distinguish\nthem from the original ones, unless --forget is used. If the --forget option is\nused, the original snapshots will instead be directly removed from the repository.\n\nPlease note that the --forget option only removes the snapshots and not the actual\ndata stored in the repository. In order to delete the no longer referenced data,\nuse the \"prune\" command.\n\nWhen rewrite is used with the --snapshot-summary option, a new snapshot is\ncreated containing statistics summary data. Only two fields in the summary will\nbe non-zero: TotalFilesProcessed and TotalBytesProcessed.\n\nWhen rewrite is called with one of the --exclude or --include options,\nTotalFilesProcessed and TotalBytesProcessed will be updated in the snapshot summary.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n"
+    flag "-n --dry-run" help="do not do anything, just print what would be done"
+    flag "-e --exclude" help="exclude a `pattern` (can be specified multiple times)" {
+        arg <EXCLUDE>
+    }
+    flag --exclude-file help="read exclude patterns from a `file` (can be specified multiple times)" {
+        arg <EXCLUDE_FILE>
+    }
+    flag --forget help="remove original snapshots after creating new ones"
+    flag "-H --host" help="only consider snapshots for this `host` (can be specified multiple times, use empty string to unset default value) (default: $RESTIC_HOST)" {
+        arg <HOST>
+    }
+    flag --iexclude help="same as --exclude `pattern` but ignores the casing of filenames" {
+        arg <IEXCLUDE>
+    }
+    flag --iexclude-file help="same as --exclude-file but ignores casing of `file`names in patterns" {
+        arg <IEXCLUDE_FILE>
+    }
+    flag --iinclude help="same as --include `pattern` but ignores the casing of filenames" {
+        arg <IINCLUDE>
+    }
+    flag --iinclude-file help="same as --include-file but ignores casing of `file`names in patterns" {
+        arg <IINCLUDE_FILE>
+    }
+    flag "-i --include" help="include a `pattern` (can be specified multiple times)" {
+        arg <INCLUDE>
+    }
+    flag --include-file help="read include patterns from a `file` (can be specified multiple times)" {
+        arg <INCLUDE_FILE>
+    }
+    flag --new-host help="replace hostname" {
+        arg <NEW_HOST>
+    }
+    flag --new-time help="replace time of the backup" {
+        arg <NEW_TIME>
+    }
+    flag --path help="only consider snapshots including this (absolute) `path` (can be specified multiple times, snapshots must include all specified paths)" {
+        arg <PATH>
+    }
+    flag "-s --snapshot-summary" help="create snapshot summary record if it does not exist"
+    flag --tag help="only consider snapshots including `tag[,tag,...]` (can be specified multiple times)" {
+        arg <TAG>
+    }
+}
+cmd snapshots help="List all snapshots" {
+    long_help "\nThe \"snapshots\" command lists all snapshots stored in the repository.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n"
+    flag "-c --compact" help="use compact output format"
+    flag "-g --group-by" help="`group` snapshots by host, paths and/or tags, separated by comma" {
+        arg <GROUP_BY>
+    }
+    flag "-H --host" help="only consider snapshots for this `host` (can be specified multiple times, use empty string to unset default value) (default: $RESTIC_HOST)" {
+        arg <HOST>
+    }
+    flag --last help="only show the last snapshot for each host and path" hide=#true deprecated="use --latest 1"
+    flag --latest help="only show the last `n` snapshots for each host and path" default="0" {
+        arg <LATEST>
+    }
+    flag --path help="only consider snapshots including this (absolute) `path` (can be specified multiple times, snapshots must include all specified paths)" {
+        arg <PATH>
+    }
+    flag --tag help="only consider snapshots including `tag[,tag,...]` (can be specified multiple times)" {
+        arg <TAG>
+    }
+}
+cmd stats help="Scan the repository and show basic statistics" {
+    long_help "\nThe \"stats\" command walks one or multiple snapshots in a repository\nand accumulates statistics about the data stored therein. It reports\non the number of unique files and their sizes, according to one of\nthe counting modes as given by the --mode flag.\n\nIt operates on all snapshots matching the selection criteria or all\nsnapshots if nothing is specified. The special snapshot ID \"latest\"\nis also supported. Some modes make more sense over\njust a single snapshot, while others are useful across all snapshots,\ndepending on what you are trying to calculate.\n\nThe modes are:\n\n* restore-size: (default) Counts the size of the restored files.\n* files-by-contents: Counts total size of unique files, where a file is\n   considered unique if it has unique contents.\n* raw-data: Counts the size of blobs in the repository, regardless of\n  how many files reference them.\n* blobs-per-file: A combination of files-by-contents and raw-data.\n\nRefer to the online manual for more details about each mode.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n"
+    flag "-H --host" help="only consider snapshots for this `host` (can be specified multiple times, use empty string to unset default value) (default: $RESTIC_HOST)" {
+        arg <HOST>
+    }
+    flag --mode help="counting mode: restore-size (default), files-by-contents, blobs-per-file or raw-data" default=restore-size {
+        arg <MODE>
+    }
+    flag --path help="only consider snapshots including this (absolute) `path` (can be specified multiple times, snapshots must include all specified paths)" {
+        arg <PATH>
+    }
+    flag --tag help="only consider snapshots including `tag[,tag,...]` (can be specified multiple times)" {
+        arg <TAG>
+    }
+    arg "[...]" required=#false
+}
+cmd tag help="Modify tags on snapshots" {
+    long_help "\nThe \"tag\" command allows you to modify tags on existing snapshots.\n\nYou can either set/replace the entire set of tags on a snapshot, or\nadd tags to/remove tags from the existing set.\n\nWhen no snapshotID is given, all snapshots matching the host, tag and path filter criteria are modified.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\nExit status is 10 if the repository does not exist.\nExit status is 11 if the repository is already locked.\nExit status is 12 if the password is incorrect.\n"
+    flag --add help="`tags` which will be added to the existing tags in the format `tag[,tag,...]` (can be given multiple times)" {
+        arg <ADD>
+    }
+    flag "-H --host" help="only consider snapshots for this `host` (can be specified multiple times, use empty string to unset default value) (default: $RESTIC_HOST)" {
+        arg <HOST>
+    }
+    flag --path help="only consider snapshots including this (absolute) `path` (can be specified multiple times, snapshots must include all specified paths)" {
+        arg <PATH>
+    }
+    flag --remove help="`tags` which will be removed from the existing tags in the format `tag[,tag,...]` (can be given multiple times)" {
+        arg <REMOVE>
+    }
+    flag --set help="`tags` which will replace the existing tags in the format `tag[,tag,...]` (can be given multiple times)" {
+        arg <SET>
+    }
+    flag --tag help="only consider snapshots including `tag[,tag,...]` (can be specified multiple times)" {
+        arg <TAG>
+    }
+}
+cmd unlock help="Remove locks other processes created" {
+    long_help "\nThe \"unlock\" command removes stale locks that have been created by other restic processes.\n\nRemoving locks works even with repositories served in append-only mode from restic's rest-server.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\n"
+    flag --remove-all help="remove all locks, even non-stale ones"
+}
+cmd version help="Print version information" {
+    long_help "\nThe \"version\" command prints detailed information about the build environment\nand the version of this software.\n\nEXIT STATUS\n===========\n\nExit status is 0 if the command was successful.\nExit status is 1 if there was any error.\n"
+}

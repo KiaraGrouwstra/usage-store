@@ -1,0 +1,132 @@
+// Made by `usage-spec clap difftastic difft src/options.rs 'let matches = app().get_matches();' 'app()'` from nixpkgs#difftastic 0.72.0.
+name Difftastic
+bin difft
+version "0.72.0"
+about "A structural diff that understands syntax."
+usage "Usage: difft [OPTIONS] OLD-PATH NEW-PATH"
+flag --dump-syntax {
+    long_help "Parse a single file with tree-sitter and display the difftastic syntax tree."
+    arg <PATH>
+}
+flag --dump-syntax-dot {
+    long_help "Parse a single file with tree-sitter and display the difftastic syntax tree, as a DOT graph."
+    arg <PATH>
+}
+flag --dump-ts {
+    long_help "Parse a single file with tree-sitter and display the tree-sitter parse tree."
+    arg <PATH>
+}
+flag "-c --context" env=DFT_CONTEXT default="3" {
+    long_help "The number of contextual lines to show around changed lines."
+    arg <LINES>
+}
+flag --width env=DFT_WIDTH {
+    long_help "Use this many columns when calculating line wrapping. If not specified, difftastic will detect the terminal width."
+    arg <COLUMNS>
+}
+flag --tab-width env=DFT_TAB_WIDTH default="4" {
+    long_help "Treat a tab as this many spaces."
+    arg <NUM_SPACES>
+}
+flag --display help=#"""
+Display mode for showing results.
+
+side-by-side: Display the before file and the after file in two separate columns, with line numbers aligned according to unchanged content. If a change is exclusively additions or exclusively removals, use a single column.
+
+side-by-side-show-both: The same as side-by-side, but always uses two columns.
+
+inline: A single column display, closer to traditional diff display.
+
+json: Output the results as a machine-readable JSON array with an element per file.
+"""# env=DFT_DISPLAY default=side-by-side {
+    arg <MODE> {
+        choices side-by-side side-by-side-show-both inline json
+    }
+}
+flag --color help="When to use color output." env=DFT_COLOR default=auto {
+    arg <WHEN> {
+        choices always auto never
+    }
+}
+flag --background help="Set the background brightness. Difftastic will prefer brighter colours on dark backgrounds." env=DFT_BACKGROUND default=dark {
+    arg <BACKGROUND> {
+        choices dark light
+    }
+}
+flag --syntax-highlight help="Enable or disable syntax highlighting." env=DFT_SYNTAX_HIGHLIGHT default=on {
+    arg "<on/off>" {
+        choices on off
+    }
+}
+flag --exit-code help="Set the exit code to 1 if there are syntactic changes in any files. For files where there is no detected language (e.g. unsupported language or binary files), sets the exit code if there are any byte changes." env=DFT_EXIT_CODE
+flag --strip-cr help=#"""
+Remove any carriage return characters before diffing. This can be helpful when dealing with files on Windows that contain CRLF, i.e. `\r\n`.
+
+When disabled, difftastic will consider multiline string literals (in code) or multiline text (e.g. in HTML) to differ if the two input files have different line endings.
+"""# env=DFT_STRIP_CR default=on {
+    arg "<on/off>" {
+        choices on off
+    }
+}
+flag --check-only help="Report whether there are any changes, but don't calculate them. Much faster." env=DFT_CHECK_ONLY
+flag --ignore-comments help="Don't consider comments when diffing." env=DFT_IGNORE_COMMENTS
+flag --skip-unchanged help="Don't display anything if a file is unchanged. This is useful when comparing directories of files." env=DFT_SKIP_UNCHANGED
+flag --override help=#"""
+Associate this glob pattern with this language, overriding normal language detection. For example:
+
+$ difft --override='*.c:C++' old.c new.c
+
+See --list-languages for the list of language names. Language names are matched case insensitively. Overrides may also specify the language "text" to treat a file as plain text.
+
+This argument may be given more than once. For example:
+
+$ difft --override='CustomFile:json' --override='*.c:text' old.c new.c
+
+To configure multiple overrides using environment variables, difftastic also accepts DFT_OVERRIDE_1 up to DFT_OVERRIDE_9.
+
+$ export DFT_OVERRIDE='CustomFile:json'
+$ export DFT_OVERRIDE_1='*.c:text'
+$ export DFT_OVERRIDE_2='*.js:javascript jsx'
+
+When multiple overrides are specified, the first matching override wins.
+"""# var=#true env=DFT_OVERRIDE {
+    arg <GLOB:NAME>
+}
+flag --override-binary help=#"""
+Always treat file names matching this glob as binary files, ignoring the default heuristics for binary detection. For example:
+
+$ difft --override-binary='*.gz' old.gz new.gz
+
+This argument may be given more than once. For example:
+
+$ difft --override-binary='*.gz' --override-binary='foo.pickle' old.gz new.gz
+
+To configure multiple overrides using environment variables, difftastic also accepts DFT_OVERRIDE_BINARY_1 up to DFT_OVERRIDE_BINARY_9.
+
+$ export DFT_OVERRIDE_BINARY='*.gz'
+$ export DFT_OVERRIDE_BINARY_1='*.bz2'
+$ export DFT_OVERRIDE_BINARY_2='foo.pickle'
+"""# var=#true env=DFT_OVERRIDE_BINARY {
+    arg <GLOB>
+}
+flag --list-languages help="Print all the languages supported by difftastic, along with their recognised extensions."
+flag --byte-limit help="Use a line-oriented diff if either input file exceeds this size." env=DFT_BYTE_LIMIT default="1000000" {
+    arg <LIMIT>
+}
+flag --graph-limit help=#"""
+Use a line-oriented diff if the internal graph exceeds this number of vertices. This limit controls the worst case runtime and memory usage for difftastic.
+
+Higher values will allow difftastic to perform a structural diff in more cases. Higher values will also increase the time before difftastic gives up on structural diffing, and increase peak memory usage.
+"""# env=DFT_GRAPH_LIMIT default="3000000" {
+    arg <LIMIT>
+}
+flag --parse-error-limit help=#"""
+Use a line-oriented diff if the number of parse errors exceeds this value.
+
+A value of 0 means that any parse error will make difftastic use a line-oriented diff.
+"""# env=DFT_PARSE_ERROR_LIMIT default="0" {
+    arg <LIMIT>
+}
+flag --sort-paths help="When diffing a directory, output the results sorted by path. This is slower." env=DFT_SORT_PATHS
+arg "[PATHS]…" required=#false var=#true hide=#true
+

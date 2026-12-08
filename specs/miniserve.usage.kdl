@@ -1,0 +1,242 @@
+// Made by `usage-spec clap miniserve miniserve src/main.rs 'let args = args::CliArgs::parse();' '<args::CliArgs as clap::CommandFactory>::command()'` from nixpkgs#miniserve 0.35.0.
+name miniserve
+bin miniserve
+version "0.35.0"
+about "For when you really just want to serve some files over HTTP right now!"
+usage "Usage: miniserve [OPTIONS] [PATH]"
+flag "-v --verbose" help="Be verbose, includes emitting access logs" env=MINISERVE_VERBOSE
+flag --temp-directory help="The path to where file uploads will be written to before being moved to their correct location. It's wise to make sure that this directory will be written to disk and not into memory" env=MINISERVER_TEMP_UPLOAD_DIRECTORY {
+    long_help #"""
+The path to where file uploads will be written to before being moved to their correct location. It's wise to make sure that this directory will be written to disk and not into memory.
+
+This value will only be used **IF** file uploading is enabled. If this option is not set, the operating system default temporary directory will be used.
+"""#
+    arg <TEMP_UPLOAD_DIRECTORY>
+}
+flag --index help="The name of a directory index file to serve, like \"index.html\"" env=MINISERVE_INDEX {
+    long_help #"""
+The name of a directory index file to serve, like "index.html"
+
+Normally, when miniserve serves a directory, it creates a listing for that directory. However, if a directory contains this file, miniserve will serve that file instead.
+"""#
+    arg <INDEX>
+}
+flag --spa help="Activate SPA (Single Page Application) mode" env=MINISERVE_SPA {
+    long_help #"""
+Activate SPA (Single Page Application) mode
+
+This will cause the file given by --index to be served for all non-existing file paths. In effect, this will serve the index file whenever a 404 would otherwise occur in order to allow the SPA router to handle the request instead.
+"""#
+}
+flag --quiet help="Reduce output and silence warnings" env=MINISERVE_QUIET
+flag --pretty-urls help="Activate Pretty URLs mode" env=MINISERVE_PRETTY_URLS {
+    long_help #"""
+Activate Pretty URLs mode
+
+This will cause the server to serve the equivalent `.html` file indicated by the path.
+
+`/about` will try to find `about.html` and serve it.
+"""#
+}
+flag "-p --port" help="Port to use" env=MINISERVE_PORT default="8080" {
+    arg <PORT>
+}
+flag "-i --interfaces" help="Interface to listen on" var=#true env=MINISERVE_INTERFACE {
+    arg <INTERFACES>
+}
+flag --workers help="Number of server workers" env=MINISERVE_WORKERS default="4" {
+    arg <WORKERS>
+}
+flag "-a --auth" help="Set authentication" var=#true env=MINISERVE_AUTH {
+    long_help #"""
+Set authentication
+
+Currently supported formats:
+username:password, username:sha256:hash, username:sha512:hash
+(e.g. joe:123, joe:sha256:a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3)
+"""#
+    arg <AUTH>
+}
+flag --auth-file help="Read authentication values from a file" env=MINISERVE_AUTH_FILE {
+    long_help #"""
+Read authentication values from a file
+
+Example file content:
+
+joe:123
+bob:sha256:a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3
+bill:
+"""#
+    arg <AUTH_FILE>
+}
+flag --route-prefix help="Use a specific route prefix" env=MINISERVE_ROUTE_PREFIX {
+    arg <ROUTE_PREFIX>
+}
+flag --random-route help="Generate a random 6-hexdigit route" env=MINISERVE_RANDOM_ROUTE
+flag "-P --no-symlinks" help="Hide symlinks in listing and prevent them from being followed" env=MINISERVE_NO_SYMLINKS
+flag "-H --hidden" help="Show hidden files" env=MINISERVE_HIDDEN
+flag "-S --default-sorting-method" help="Default sorting method for file list" env=MINISERVE_DEFAULT_SORTING_METHOD default=name {
+    arg <DEFAULT_SORTING_METHOD> {
+        choices name size date
+    }
+}
+flag "-O --default-sorting-order" help="Default sorting order for file list" env=MINISERVE_DEFAULT_SORTING_ORDER default=desc {
+    arg <DEFAULT_SORTING_ORDER> {
+        choices asc desc
+    }
+}
+flag "-c --color-scheme" help="Default color scheme" env=MINISERVE_COLOR_SCHEME default=squirrel {
+    arg <COLOR_SCHEME> {
+        choices squirrel archlinux ayu-dark zenburn monokai
+    }
+}
+flag "-d --color-scheme-dark" help="Default color scheme" env=MINISERVE_COLOR_SCHEME_DARK default=archlinux {
+    arg <COLOR_SCHEME_DARK> {
+        choices squirrel archlinux ayu-dark zenburn monokai
+    }
+}
+flag "-q --qrcode" help="Enable QR code display" env=MINISERVE_QRCODE
+flag "-u --upload-files" help="Enable file uploading (and optionally specify for which directory)" var=#true env=MINISERVE_ALLOWED_UPLOAD_DIR {
+    long_help #"""
+Enable file uploading (and optionally specify for which directory)
+
+The provided path is not a physical file system path. Instead, it's relative to the serve dir. For instance, if the serve dir is '/home/hello', set this to '/upload' to allow uploading to '/home/hello/upload'. When specified via environment variable, a path always needs to be specified.
+"""#
+    arg <ALLOWED_UPLOAD_DIR>
+}
+flag --web-upload-files-concurrency help="Configure amount of concurrent uploads when visiting the website. Must have upload-files option enabled for this setting to matter" env=MINISERVE_WEB_UPLOAD_CONCURRENCY default="0" {
+    long_help #"""
+Configure amount of concurrent uploads when visiting the website. Must have upload-files option enabled for this setting to matter.
+
+For example, a value of 4 would mean that the web browser will only upload 4 files at a time to the web server when using the web browser interface.
+
+When the value is kept at 0, it attempts to resolve all the uploads at once in the web browser.
+
+NOTE: Web pages have a limit of how many active HTTP connections that they can make at one time, so even though you might set a concurrency limit of 100, the browser might only make progress on the max amount of connections it allows the web page to have open.
+"""#
+    arg <WEB_UPLOAD_CONCURRENCY>
+}
+flag --chmod help="Set unix file permissions of uploaded files" env=MINISERVE_CHMOD {
+    long_help #"""
+Set unix file permissions of uploaded files
+
+This takes an octal number, for example 0600. By default 0666 & ~umask is used to simulate the system's default behavior.
+"""#
+    arg <CHMOD>
+}
+flag --directory-size help="Enable recursive directory size calculation" env=MINISERVE_DIRECTORY_SIZE {
+    long_help #"""
+Enable recursive directory size calculation
+
+This is disabled by default because it is a potentially fairly IO intensive operation.
+"""#
+}
+flag "-U --mkdir" help="Enable creating directories" env=MINISERVE_MKDIR_ENABLED
+flag --pastebin help="Enable creating pastebin 'pastes'" env=MINISERVE_PASTEBIN_ENABLED {
+    long_help #"""
+Enable creating pastebin 'pastes'
+
+'pastes' are plaintext files created in the current directory. Creation requires file uploads be enabled.
+"""#
+}
+flag "-m --media-type" help="Specify uploadable media types" var=#true env=MINISERVE_MEDIA_TYPE {
+    arg <MEDIA_TYPE> {
+        choices image audio video
+    }
+}
+flag "-M --raw-media-type" help="Directly specify the uploadable media type expression" env=MINISERVE_RAW_MEDIA_TYPE {
+    arg <MEDIA_TYPE_RAW>
+}
+flag "-o --on-duplicate-files" help="What to do if existing files with same name is present during file upload" env=MINISERVE_ON_DUPLICATE_FILES default=error {
+    long_help #"""
+What to do if existing files with same name is present during file upload
+
+If you enable renaming files, the renaming will occur by adding a numerical suffix to the filename before the final extension. For example file.txt will be uploaded as file-1.txt, the number will be increased until an available filename is found.
+"""#
+    arg <ON_DUPLICATE_FILES> {
+        choices error overwrite rename
+    }
+}
+flag "-R --rm-files" help="Enable file and directory deletion (and optionally specify for which directory)" var=#true env=MINISERVE_ALLOWED_RM_DIR {
+    arg <ALLOWED_RM_DIR>
+}
+flag "-r --enable-tar" help="Enable uncompressed tar archive generation" env=MINISERVE_ENABLE_TAR
+flag "-g --enable-tar-gz" help="Enable gz-compressed tar archive generation" env=MINISERVE_ENABLE_TAR_GZ
+flag "-z --enable-zip" help="Enable zip archive generation" env=MINISERVE_ENABLE_ZIP {
+    long_help #"""
+Enable zip archive generation
+
+WARNING: Zipping large directories can result in out-of-memory exception because zip generation is done in memory and cannot be sent on the fly
+"""#
+}
+flag "-C --compress-response" help="Compress response" env=MINISERVE_COMPRESS_RESPONSE {
+    long_help #"""
+Compress response
+
+WARNING: Enabling this option may slow down transfers due to CPU overhead, so it is disabled by default.
+
+Only enable this option if you know that your users have slow connections or if you want to minimize your server's bandwidth usage.
+"""#
+}
+flag "-D --dirs-first" help="List directories first" env=MINISERVE_DIRS_FIRST
+flag "-t --title" help="Shown instead of host in page title and heading" env=MINISERVE_TITLE {
+    arg <TITLE>
+}
+flag --header help="Inserts custom headers into the responses. Specify each header as a 'Header:Value' pair. This parameter can be used multiple times to add multiple headers" var=#true env=MINISERVE_HEADER {
+    long_help #"""
+Inserts custom headers into the responses. Specify each header as a 'Header:Value' pair. This parameter can be used multiple times to add multiple headers.
+
+Example: --header "Header1:Value1" --header "Header2:Value2" (If a header is already set or previously inserted, it will not be overwritten.)
+"""#
+    arg <HEADER>
+}
+flag "-l --show-symlink-info" help="Visualize symlinks in directory listing" env=MINISERVE_SHOW_SYMLINK_INFO
+flag "-F --hide-version-footer" help="Hide version footer" env=MINISERVE_HIDE_VERSION_FOOTER
+flag --hide-theme-selector help="Hide theme selector" env=MINISERVE_HIDE_THEME_SELECTOR
+flag "-W --show-wget-footer" help="If enabled, display a wget command to recursively download the current directory" env=MINISERVE_SHOW_WGET_FOOTER
+flag --print-completions help="Generate completion file for a shell" {
+    arg <shell> {
+        choices bash elvish fish powershell zsh
+    }
+}
+flag --print-manpage help="Generate man page"
+flag --tls-cert help="TLS certificate to use" env=MINISERVE_TLS_CERT {
+    arg <TLS_CERT>
+}
+flag --tls-key help="TLS private key to use" env=MINISERVE_TLS_KEY {
+    arg <TLS_KEY>
+}
+flag --readme help="Enable README.md rendering in directories" env=MINISERVE_README
+flag "-I --disable-indexing" help="Disable indexing" env=MINISERVE_DISABLE_INDEXING {
+    long_help #"""
+Disable indexing
+
+This will prevent directory listings from being generated and return an error instead.
+"""#
+}
+flag --enable-webdav help="Enable read-only WebDAV support (PROPFIND requests)" env=MINISERVE_ENABLE_WEBDAV
+flag --size-display help="Show served file size in exact bytes" env=MINISERVE_SIZE_DISPLAY default=human {
+    arg <SIZE_DISPLAY> {
+        choices human exact
+    }
+}
+flag --file-external-url help="Optional external URL (e.g., 'http://external.example.com:8081') prepended to file links in listings" env=MINISERVE_FILE_EXTERNAL_URL {
+    long_help #"""
+Optional external URL (e.g., 'http://external.example.com:8081') prepended to file links in listings.
+
+Allows serving files from a different URL than the browsing instance. Useful for setups like: one authenticated instance for browsing, linking files (via this option) to a second, non-indexed (-I) instance for direct downloads. This obscures the full file list on the download server, while users can still copy direct file URLs for sharing. The external URL is put verbatim in front of the relative location of the file, including the protocol. The user should take care this results in a valid URL, no further checks are being done.
+"""#
+    arg <FILE_EXTERNAL_URL>
+}
+flag --log-color help="Set the color style of the log output" env=MINISERVE_LOG_COLOR default=auto {
+    long_help #"""
+Set the color style of the log output
+
+"auto" (default) enables colors only when the output is a terminal. "always" always enables colors. "never" always disables colors.
+"""#
+    arg <LOG_COLOR> {
+        choices auto always never
+    }
+}
+arg "[PATH]" help="Which path to serve" required=#false
+

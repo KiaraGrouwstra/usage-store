@@ -1,0 +1,67 @@
+// Made by `usage-spec clap dufs dufs src/main.rs 'let cmd = build_cli();' 'build_cli()'` from nixpkgs#dufs 0.47.0.
+name dufs
+bin dufs
+version "0.47.0"
+about "Dufs is a distinctive utility file server - https://github.com/sigoden/dufs"
+usage "Usage: dufs [OPTIONS] [serve-path]"
+flag "-c --config" help="Specify configuration file" env=DUFS_CONFIG {
+    arg <file>
+}
+flag "-b --bind" help="Specify bind address or unix socket" var=#true env=DUFS_BIND {
+    arg <addrs>
+}
+flag "-p --port" help="Specify port to listen on [default: 5000]" env=DUFS_PORT {
+    arg <port>
+}
+flag --path-prefix help="Specify a path prefix" env=DUFS_PATH_PREFIX {
+    arg <path>
+}
+flag --hidden help="Hide paths from directory listings, e.g. tmp,*.log,*.lock" var=#true env=DUFS_HIDDEN {
+    arg <value>
+}
+flag "-a --auth" help="Add auth roles, e.g. user:pass@/dir1:rw,/dir2" var=#true env=DUFS_AUTH {
+    arg <rules>
+}
+flag --auth-method help="Select auth method" hide=#true env=DUFS_AUTH_METHOD default=digest {
+    arg <value> {
+        choices basic digest
+    }
+}
+flag "-A --allow-all" help="Allow all operations" env=DUFS_ALLOW_ALL
+flag --allow-upload help="Allow upload files/folders" env=DUFS_ALLOW_UPLOAD
+flag --allow-delete help="Allow delete files/folders" env=DUFS_ALLOW_DELETE
+flag --allow-search help="Allow search files/folders" env=DUFS_ALLOW_SEARCH
+flag --allow-symlink help="Allow symlink to files/folders outside root directory" env=DUFS_ALLOW_SYMLINK
+flag --allow-archive help="Allow download folders as archive file" env=DUFS_ALLOW_ARCHIVE
+flag --allow-hash help="Allow ?hash query to get file sha256 hash" env=DUFS_ALLOW_HASH
+flag --enable-cors help="Enable CORS, sets `Access-Control-Allow-Origin: *`" env=DUFS_ENABLE_CORS
+flag --render-index help="Serve index.html when requesting a directory, returns 404 if not found index.html" env=DUFS_RENDER_INDEX
+flag --render-try-index help="Serve index.html when requesting a directory, returns directory listing if not found index.html" env=DUFS_RENDER_TRY_INDEX
+flag --render-spa help="Serve SPA(Single Page Application)" env=DUFS_RENDER_SPA
+flag --assets help="Set the path to the assets directory for overriding the built-in assets" env=DUFS_ASSETS {
+    arg <path>
+}
+flag --log-format help="Customize http log format" env=DUFS_LOG_FORMAT {
+    arg <format>
+}
+flag --log-file help="Specify the file to save logs to, other than stdout/stderr" env=DUFS_LOG_FILE {
+    arg <file>
+}
+flag --compress help="Set zip compress level [default: low]" env=DUFS_COMPRESS {
+    arg <level> {
+        choices none low medium high
+    }
+}
+flag --completions help="Print shell completion script for <shell>" {
+    arg <shell> {
+        choices bash elvish fish powershell zsh
+    }
+}
+flag --tls-cert help="Path to an SSL/TLS certificate to serve with HTTPS" env=DUFS_TLS_CERT {
+    arg <path>
+}
+flag --tls-key help="Path to the SSL/TLS certificate's private key" env=DUFS_TLS_KEY {
+    arg <path>
+}
+arg "[]" help="Specific path to serve [default: .]" required=#false
+

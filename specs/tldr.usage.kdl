@@ -1,0 +1,44 @@
+// Made by `usage-spec clap tealdeer tldr src/main.rs 'let args = Cli::parse();' '<Cli as clap::CommandFactory>::command()'` from nixpkgs#tealdeer 1.9.1.
+name tealdeer
+bin tldr
+version "1.9.1"
+about "A fast TLDR client"
+usage "Usage: tealdeer [OPTIONS] [COMMAND]..."
+flag "-l --list" help="List all commands in the cache"
+flag --edit-page help="Edit custom page with `EDITOR`"
+flag --edit-patch help="Edit custom patch with `EDITOR`"
+flag "-f --render" help="Render a specific markdown file" {
+    arg <FILE>
+}
+flag "-p --platform" help="Override the operating system, can be specified multiple times in order of preference" var=#true {
+    arg <PLATFORM> {
+        choices linux macos osx sunos windows android freebsd netbsd openbsd common
+    }
+}
+flag "-L --language" help="Override the language" {
+    arg <LANGUAGE>
+}
+flag "-u --update" help="Update the local cache"
+flag --no-auto-update help="If auto update is configured, disable it for this run"
+flag "-c --clear-cache" help="Clear the local cache"
+flag --config-path help="Override config file location" {
+    arg <FILE>
+}
+flag --override-config help="Override config values after reading config file (example: `updates.auto_update = true`)" var=#true {
+    arg <OVERRIDE>
+}
+flag --pager help="Use a pager to page output"
+flag "-r --raw" help="Display the raw markdown instead of rendering it"
+flag "-q --quiet" help="Suppress informational messages"
+flag --show-paths help="Show file and directory paths used by tealdeer"
+flag --seed-config help="Create a basic config"
+flag --color help="Control whether to use color" {
+    arg <WHEN> {
+        choices always auto never
+    }
+}
+flag --short-options help="Display the short variants of placeholders"
+flag --long-options help="Display the long variants of placeholders"
+flag "-v --version" help="Print the version"
+arg "[COMMAND]…" help="The command to show (e.g. `tar` or `git log`)" required=#false var=#true
+

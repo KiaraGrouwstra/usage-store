@@ -1,0 +1,529 @@
+// Made by `usage-spec clap sqlx-cli sqlx src/bin/sqlx.rs '    sqlx_cli::maybe_apply_dotenv();' '<Opt as clap::CommandFactory>::command()'` from nixpkgs#sqlx-cli 0.9.1.
+name sqlx-cli
+bin sqlx
+version "0.9.1"
+about "Command-line utility for SQLx, the Rust SQL toolkit."
+usage "Usage: sqlx-cli [OPTIONS] <COMMAND>"
+flag --no-dotenv help="Do not automatically load `.env` files"
+cmd database subcommand_required=#true help="Group of commands for creating and dropping your database" {
+    alias db hide=#true
+    cmd create help="Creates the database specified in your DATABASE_URL" {
+        flag --no-dotenv help="Do not automatically load `.env` files"
+        flag "-D --database-url" help="Location of the DB, by default will be read from the DATABASE_URL env var or `.env` files" {
+            arg <DATABASE_URL>
+        }
+        flag --connect-timeout help="The maximum time, in seconds, to try connecting to the database server before returning an error" default="10" {
+            arg <CONNECT_TIMEOUT>
+        }
+        flag --sqlite-create-db-wal help="Set whether or not to create SQLite databases in Write-Ahead Log (WAL) mode: https://www.sqlite.org/wal.html" default="true" {
+            long_help #"""
+Set whether or not to create SQLite databases in Write-Ahead Log (WAL) mode: https://www.sqlite.org/wal.html
+
+WAL mode is enabled by default for SQLite databases created by `sqlx-cli`.
+
+However, if your application sets a `journal_mode` on `SqliteConnectOptions` to something other than `Wal`, then it will have to take the database file out of WAL mode on connecting, which requires an exclusive lock and may return a `database is locked` (`SQLITE_BUSY`) error.
+"""#
+            arg <SQLITE_CREATE_DB_WAL> {
+                choices "true" "false"
+            }
+        }
+        flag --config help="Override the path to the config file" {
+            long_help #"""
+Override the path to the config file.
+
+Defaults to `sqlx.toml` in the current directory, if it exists.
+
+Configuration file loading may be bypassed with `--config=/dev/null` on Linux, or `--config=NUL` on Windows.
+
+Config file loading is enabled by the `sqlx-toml` feature.
+"""#
+            arg <CONFIG>
+        }
+    }
+    cmd drop help="Drops the database specified in your DATABASE_URL" {
+        flag -y help="Automatic confirmation. Without this option, you will be prompted before dropping your database"
+        flag --config help="Override the path to the config file" {
+            long_help #"""
+Override the path to the config file.
+
+Defaults to `sqlx.toml` in the current directory, if it exists.
+
+Configuration file loading may be bypassed with `--config=/dev/null` on Linux, or `--config=NUL` on Windows.
+
+Config file loading is enabled by the `sqlx-toml` feature.
+"""#
+            arg <CONFIG>
+        }
+        flag --no-dotenv help="Do not automatically load `.env` files"
+        flag "-D --database-url" help="Location of the DB, by default will be read from the DATABASE_URL env var or `.env` files" {
+            arg <DATABASE_URL>
+        }
+        flag --connect-timeout help="The maximum time, in seconds, to try connecting to the database server before returning an error" default="10" {
+            arg <CONNECT_TIMEOUT>
+        }
+        flag --sqlite-create-db-wal help="Set whether or not to create SQLite databases in Write-Ahead Log (WAL) mode: https://www.sqlite.org/wal.html" default="true" {
+            long_help #"""
+Set whether or not to create SQLite databases in Write-Ahead Log (WAL) mode: https://www.sqlite.org/wal.html
+
+WAL mode is enabled by default for SQLite databases created by `sqlx-cli`.
+
+However, if your application sets a `journal_mode` on `SqliteConnectOptions` to something other than `Wal`, then it will have to take the database file out of WAL mode on connecting, which requires an exclusive lock and may return a `database is locked` (`SQLITE_BUSY`) error.
+"""#
+            arg <SQLITE_CREATE_DB_WAL> {
+                choices "true" "false"
+            }
+        }
+        flag "-f --force" help="PostgreSQL only: force drops the database" default="false"
+    }
+    cmd reset help="Drops the database specified in your DATABASE_URL, re-creates it, and runs any pending migrations" {
+        flag -y help="Automatic confirmation. Without this option, you will be prompted before dropping your database"
+        flag --source help="Path to folder containing migrations" {
+            long_help #"""
+Path to folder containing migrations.
+
+Defaults to `migrations/` if not specified, but a different default may be set by `sqlx.toml`.
+"""#
+            arg <SOURCE>
+        }
+        flag --config help="Override the path to the config file" {
+            long_help #"""
+Override the path to the config file.
+
+Defaults to `sqlx.toml` in the current directory, if it exists.
+
+Configuration file loading may be bypassed with `--config=/dev/null` on Linux, or `--config=NUL` on Windows.
+
+Config file loading is enabled by the `sqlx-toml` feature.
+"""#
+            arg <CONFIG>
+        }
+        flag --no-dotenv help="Do not automatically load `.env` files"
+        flag "-D --database-url" help="Location of the DB, by default will be read from the DATABASE_URL env var or `.env` files" {
+            arg <DATABASE_URL>
+        }
+        flag --connect-timeout help="The maximum time, in seconds, to try connecting to the database server before returning an error" default="10" {
+            arg <CONNECT_TIMEOUT>
+        }
+        flag --sqlite-create-db-wal help="Set whether or not to create SQLite databases in Write-Ahead Log (WAL) mode: https://www.sqlite.org/wal.html" default="true" {
+            long_help #"""
+Set whether or not to create SQLite databases in Write-Ahead Log (WAL) mode: https://www.sqlite.org/wal.html
+
+WAL mode is enabled by default for SQLite databases created by `sqlx-cli`.
+
+However, if your application sets a `journal_mode` on `SqliteConnectOptions` to something other than `Wal`, then it will have to take the database file out of WAL mode on connecting, which requires an exclusive lock and may return a `database is locked` (`SQLITE_BUSY`) error.
+"""#
+            arg <SQLITE_CREATE_DB_WAL> {
+                choices "true" "false"
+            }
+        }
+        flag "-f --force" help="PostgreSQL only: force drops the database" default="false"
+    }
+    cmd setup help="Creates the database specified in your DATABASE_URL and runs any pending migrations" {
+        flag --source help="Path to folder containing migrations" {
+            long_help #"""
+Path to folder containing migrations.
+
+Defaults to `migrations/` if not specified, but a different default may be set by `sqlx.toml`.
+"""#
+            arg <SOURCE>
+        }
+        flag --config help="Override the path to the config file" {
+            long_help #"""
+Override the path to the config file.
+
+Defaults to `sqlx.toml` in the current directory, if it exists.
+
+Configuration file loading may be bypassed with `--config=/dev/null` on Linux, or `--config=NUL` on Windows.
+
+Config file loading is enabled by the `sqlx-toml` feature.
+"""#
+            arg <CONFIG>
+        }
+        flag --no-dotenv help="Do not automatically load `.env` files"
+        flag "-D --database-url" help="Location of the DB, by default will be read from the DATABASE_URL env var or `.env` files" {
+            arg <DATABASE_URL>
+        }
+        flag --connect-timeout help="The maximum time, in seconds, to try connecting to the database server before returning an error" default="10" {
+            arg <CONNECT_TIMEOUT>
+        }
+        flag --sqlite-create-db-wal help="Set whether or not to create SQLite databases in Write-Ahead Log (WAL) mode: https://www.sqlite.org/wal.html" default="true" {
+            long_help #"""
+Set whether or not to create SQLite databases in Write-Ahead Log (WAL) mode: https://www.sqlite.org/wal.html
+
+WAL mode is enabled by default for SQLite databases created by `sqlx-cli`.
+
+However, if your application sets a `journal_mode` on `SqliteConnectOptions` to something other than `Wal`, then it will have to take the database file out of WAL mode on connecting, which requires an exclusive lock and may return a `database is locked` (`SQLITE_BUSY`) error.
+"""#
+            arg <SQLITE_CREATE_DB_WAL> {
+                choices "true" "false"
+            }
+        }
+    }
+}
+cmd prepare help="Generate query metadata to support offline compile-time verification" {
+    alias prep hide=#true
+    long_help #"""
+Generate query metadata to support offline compile-time verification.
+
+Saves metadata for all invocations of `query!` and related macros to a `.sqlx` directory in the current directory (or workspace root with `--workspace`), overwriting if needed.
+
+During project compilation, the absence of the `DATABASE_URL` environment variable or the presence of `SQLX_OFFLINE` (with a value of `true` or `1`) will constrain the compile-time verification to only read from the cached query metadata.
+"""#
+    flag --check help="Run in 'check' mode. Exits with 0 if the query metadata is up-to-date. Exits with 1 if the query metadata needs updating"
+    flag --all help="Prepare query macros in dependencies that exist outside the current crate or workspace"
+    flag --workspace help="Generate a single workspace-level `.sqlx` folder" {
+        long_help #"""
+Generate a single workspace-level `.sqlx` folder.
+
+This option is intended for workspaces where multiple crates use SQLx. If there is only one, it is better to run `cargo sqlx prepare` without this option inside that crate.
+"""#
+    }
+    flag --no-dotenv help="Do not automatically load `.env` files"
+    flag "-D --database-url" help="Location of the DB, by default will be read from the DATABASE_URL env var or `.env` files" {
+        arg <DATABASE_URL>
+    }
+    flag --connect-timeout help="The maximum time, in seconds, to try connecting to the database server before returning an error" default="10" {
+        arg <CONNECT_TIMEOUT>
+    }
+    flag --sqlite-create-db-wal help="Set whether or not to create SQLite databases in Write-Ahead Log (WAL) mode: https://www.sqlite.org/wal.html" default="true" {
+        long_help #"""
+Set whether or not to create SQLite databases in Write-Ahead Log (WAL) mode: https://www.sqlite.org/wal.html
+
+WAL mode is enabled by default for SQLite databases created by `sqlx-cli`.
+
+However, if your application sets a `journal_mode` on `SqliteConnectOptions` to something other than `Wal`, then it will have to take the database file out of WAL mode on connecting, which requires an exclusive lock and may return a `database is locked` (`SQLITE_BUSY`) error.
+"""#
+        arg <SQLITE_CREATE_DB_WAL> {
+            choices "true" "false"
+        }
+    }
+    flag --config help="Override the path to the config file" {
+        long_help #"""
+Override the path to the config file.
+
+Defaults to `sqlx.toml` in the current directory, if it exists.
+
+Configuration file loading may be bypassed with `--config=/dev/null` on Linux, or `--config=NUL` on Windows.
+
+Config file loading is enabled by the `sqlx-toml` feature.
+"""#
+        arg <CONFIG>
+    }
+    arg "[-- ARGS]…" help="Arguments to be passed to `cargo rustc ...`" required=#false var=#true
+}
+cmd migrate subcommand_required=#true help="Group of commands for creating and running migrations" {
+    alias mig hide=#true
+    cmd add help="Create a new migration with the given description" {
+        long_help #"""
+Create a new migration with the given description.
+
+--------------------------------
+
+Migrations may either be simple, or reversible.
+
+Reversible migrations can be reverted with `sqlx migrate revert`, simple migrations cannot.
+
+Reversible migrations are created as a pair of two files with the same filename but extensions `.up.sql` and `.down.sql` for the up-migration and down-migration, respectively.
+
+The up-migration should contain the commands to be used when applying the migration, while the down-migration should contain the commands to reverse the changes made by the up-migration.
+
+When writing down-migrations, care should be taken to ensure that they do not leave the database in an inconsistent state.
+
+Simple migrations have just `.sql` for their extension and represent an up-migration only.
+
+Note that reverting a migration is **destructive** and will likely result in data loss. Reverting a migration will not restore any data discarded by commands in the up-migration.
+
+It is recommended to always back up the database before running migrations.
+
+--------------------------------
+
+For convenience, this command attempts to detect if reversible migrations are in-use.
+
+If the latest existing migration is reversible, the new migration will also be reversible.
+
+Otherwise, a simple migration is created.
+
+This behavior can be overridden by `--simple` or `--reversible`, respectively.
+
+The default type to use can also be set in `sqlx.toml`.
+
+--------------------------------
+
+A version number will be automatically assigned to the migration.
+
+Migrations are applied in ascending order by version number. Version numbers do not need to be strictly consecutive.
+
+The migration process will abort if SQLx encounters a migration with a version number less than _any_ previously applied migration.
+
+Migrations should only be created with increasing version number.
+
+--------------------------------
+
+For convenience, this command will attempt to detect if sequential versioning is in use, and if so, continue the sequence.
+
+Sequential versioning is inferred if:
+
+* The version numbers of the last two migrations differ by exactly 1, or:
+
+* only one migration exists and its version number is either 0 or 1.
+
+Otherwise, timestamp versioning (`YYYYMMDDHHMMSS`) is assumed.
+
+This behavior can be overridden by `--timestamp` or `--sequential`, respectively.
+
+The default versioning to use can also be set in `sqlx.toml`.
+"""#
+        flag --source help="Path to folder containing migrations" {
+            long_help #"""
+Path to folder containing migrations.
+
+Defaults to `migrations/` if not specified, but a different default may be set by `sqlx.toml`.
+"""#
+            arg <SOURCE>
+        }
+        flag --config help="Override the path to the config file" {
+            long_help #"""
+Override the path to the config file.
+
+Defaults to `sqlx.toml` in the current directory, if it exists.
+
+Configuration file loading may be bypassed with `--config=/dev/null` on Linux, or `--config=NUL` on Windows.
+
+Config file loading is enabled by the `sqlx-toml` feature.
+"""#
+            arg <CONFIG>
+        }
+        flag --simple help="If set, create an up-migration only. Conflicts with `--reversible`"
+        flag "-r --reversible" help="If set, create a pair of up and down migration files with same version" {
+            long_help #"""
+If set, create a pair of up and down migration files with same version.
+
+Conflicts with `--simple`.
+"""#
+        }
+        flag "-t --timestamp" help="If set, use timestamp versioning for the new migration. Conflicts with `--sequential`" {
+            long_help #"""
+If set, use timestamp versioning for the new migration. Conflicts with `--sequential`.
+
+Timestamp format: `YYYYMMDDHHMMSS`
+"""#
+        }
+        flag "-s --sequential" help="If set, use sequential versioning for the new migration. Conflicts with `--timestamp`"
+        arg <DESCRIPTION>
+    }
+    cmd run help="Run all pending migrations" {
+        flag --source help="Path to folder containing migrations" {
+            long_help #"""
+Path to folder containing migrations.
+
+Defaults to `migrations/` if not specified, but a different default may be set by `sqlx.toml`.
+"""#
+            arg <SOURCE>
+        }
+        flag --config help="Override the path to the config file" {
+            long_help #"""
+Override the path to the config file.
+
+Defaults to `sqlx.toml` in the current directory, if it exists.
+
+Configuration file loading may be bypassed with `--config=/dev/null` on Linux, or `--config=NUL` on Windows.
+
+Config file loading is enabled by the `sqlx-toml` feature.
+"""#
+            arg <CONFIG>
+        }
+        flag --dry-run help="List all the migrations to be run without applying"
+        flag --ignore-missing help="Ignore applied migrations that are missing in the resolved migrations"
+        flag --no-dotenv help="Do not automatically load `.env` files"
+        flag "-D --database-url" help="Location of the DB, by default will be read from the DATABASE_URL env var or `.env` files" {
+            arg <DATABASE_URL>
+        }
+        flag --connect-timeout help="The maximum time, in seconds, to try connecting to the database server before returning an error" default="10" {
+            arg <CONNECT_TIMEOUT>
+        }
+        flag --sqlite-create-db-wal help="Set whether or not to create SQLite databases in Write-Ahead Log (WAL) mode: https://www.sqlite.org/wal.html" default="true" {
+            long_help #"""
+Set whether or not to create SQLite databases in Write-Ahead Log (WAL) mode: https://www.sqlite.org/wal.html
+
+WAL mode is enabled by default for SQLite databases created by `sqlx-cli`.
+
+However, if your application sets a `journal_mode` on `SqliteConnectOptions` to something other than `Wal`, then it will have to take the database file out of WAL mode on connecting, which requires an exclusive lock and may return a `database is locked` (`SQLITE_BUSY`) error.
+"""#
+            arg <SQLITE_CREATE_DB_WAL> {
+                choices "true" "false"
+            }
+        }
+        flag --target-version help="Apply migrations up to the specified version. If unspecified, apply all pending migrations. If already at the target version, then no-op" {
+            arg <TARGET_VERSION>
+        }
+    }
+    cmd override subcommand_required=#true help="Override migration state, potentially dangerous operations" {
+        cmd skip help="Skip all pending migrations without running them" {
+            flag --source help="Path to folder containing migrations" {
+                long_help #"""
+Path to folder containing migrations.
+
+Defaults to `migrations/` if not specified, but a different default may be set by `sqlx.toml`.
+"""#
+                arg <SOURCE>
+            }
+            flag --config help="Override the path to the config file" {
+                long_help #"""
+Override the path to the config file.
+
+Defaults to `sqlx.toml` in the current directory, if it exists.
+
+Configuration file loading may be bypassed with `--config=/dev/null` on Linux, or `--config=NUL` on Windows.
+
+Config file loading is enabled by the `sqlx-toml` feature.
+"""#
+                arg <CONFIG>
+            }
+            flag --no-dotenv help="Do not automatically load `.env` files"
+            flag "-D --database-url" help="Location of the DB, by default will be read from the DATABASE_URL env var or `.env` files" {
+                arg <DATABASE_URL>
+            }
+            flag --connect-timeout help="The maximum time, in seconds, to try connecting to the database server before returning an error" default="10" {
+                arg <CONNECT_TIMEOUT>
+            }
+            flag --sqlite-create-db-wal help="Set whether or not to create SQLite databases in Write-Ahead Log (WAL) mode: https://www.sqlite.org/wal.html" default="true" {
+                long_help #"""
+Set whether or not to create SQLite databases in Write-Ahead Log (WAL) mode: https://www.sqlite.org/wal.html
+
+WAL mode is enabled by default for SQLite databases created by `sqlx-cli`.
+
+However, if your application sets a `journal_mode` on `SqliteConnectOptions` to something other than `Wal`, then it will have to take the database file out of WAL mode on connecting, which requires an exclusive lock and may return a `database is locked` (`SQLITE_BUSY`) error.
+"""#
+                arg <SQLITE_CREATE_DB_WAL> {
+                    choices "true" "false"
+                }
+            }
+            flag --dry-run help="List all the migrations to be skipped without marking them as applied"
+            flag --ignore-missing help="Ignore applied migrations that are missing in the resolved migrations"
+            flag --target-version help="Apply migrations up to the specified version. If unspecified, apply all pending migrations. If already at the target version, then no-op" {
+                arg <TARGET_VERSION>
+            }
+        }
+    }
+    cmd revert help="Revert the latest migration with a down file" {
+        flag --source help="Path to folder containing migrations" {
+            long_help #"""
+Path to folder containing migrations.
+
+Defaults to `migrations/` if not specified, but a different default may be set by `sqlx.toml`.
+"""#
+            arg <SOURCE>
+        }
+        flag --config help="Override the path to the config file" {
+            long_help #"""
+Override the path to the config file.
+
+Defaults to `sqlx.toml` in the current directory, if it exists.
+
+Configuration file loading may be bypassed with `--config=/dev/null` on Linux, or `--config=NUL` on Windows.
+
+Config file loading is enabled by the `sqlx-toml` feature.
+"""#
+            arg <CONFIG>
+        }
+        flag --dry-run help="List the migration to be reverted without applying"
+        flag --ignore-missing help="Ignore applied migrations that are missing in the resolved migrations"
+        flag --no-dotenv help="Do not automatically load `.env` files"
+        flag "-D --database-url" help="Location of the DB, by default will be read from the DATABASE_URL env var or `.env` files" {
+            arg <DATABASE_URL>
+        }
+        flag --connect-timeout help="The maximum time, in seconds, to try connecting to the database server before returning an error" default="10" {
+            arg <CONNECT_TIMEOUT>
+        }
+        flag --sqlite-create-db-wal help="Set whether or not to create SQLite databases in Write-Ahead Log (WAL) mode: https://www.sqlite.org/wal.html" default="true" {
+            long_help #"""
+Set whether or not to create SQLite databases in Write-Ahead Log (WAL) mode: https://www.sqlite.org/wal.html
+
+WAL mode is enabled by default for SQLite databases created by `sqlx-cli`.
+
+However, if your application sets a `journal_mode` on `SqliteConnectOptions` to something other than `Wal`, then it will have to take the database file out of WAL mode on connecting, which requires an exclusive lock and may return a `database is locked` (`SQLITE_BUSY`) error.
+"""#
+            arg <SQLITE_CREATE_DB_WAL> {
+                choices "true" "false"
+            }
+        }
+        flag --target-version help="Revert migrations down to the specified version. If unspecified, revert only the last migration. Set to 0 to revert all migrations. If already at the target version, then no-op" {
+            arg <TARGET_VERSION>
+        }
+    }
+    cmd info help="List all available migrations" {
+        flag --source help="Path to folder containing migrations" {
+            long_help #"""
+Path to folder containing migrations.
+
+Defaults to `migrations/` if not specified, but a different default may be set by `sqlx.toml`.
+"""#
+            arg <SOURCE>
+        }
+        flag --config help="Override the path to the config file" {
+            long_help #"""
+Override the path to the config file.
+
+Defaults to `sqlx.toml` in the current directory, if it exists.
+
+Configuration file loading may be bypassed with `--config=/dev/null` on Linux, or `--config=NUL` on Windows.
+
+Config file loading is enabled by the `sqlx-toml` feature.
+"""#
+            arg <CONFIG>
+        }
+        flag --no-dotenv help="Do not automatically load `.env` files"
+        flag "-D --database-url" help="Location of the DB, by default will be read from the DATABASE_URL env var or `.env` files" {
+            arg <DATABASE_URL>
+        }
+        flag --connect-timeout help="The maximum time, in seconds, to try connecting to the database server before returning an error" default="10" {
+            arg <CONNECT_TIMEOUT>
+        }
+        flag --sqlite-create-db-wal help="Set whether or not to create SQLite databases in Write-Ahead Log (WAL) mode: https://www.sqlite.org/wal.html" default="true" {
+            long_help #"""
+Set whether or not to create SQLite databases in Write-Ahead Log (WAL) mode: https://www.sqlite.org/wal.html
+
+WAL mode is enabled by default for SQLite databases created by `sqlx-cli`.
+
+However, if your application sets a `journal_mode` on `SqliteConnectOptions` to something other than `Wal`, then it will have to take the database file out of WAL mode on connecting, which requires an exclusive lock and may return a `database is locked` (`SQLITE_BUSY`) error.
+"""#
+            arg <SQLITE_CREATE_DB_WAL> {
+                choices "true" "false"
+            }
+        }
+    }
+    cmd build-script help="Generate a `build.rs` to trigger recompilation when a new migration is added" {
+        long_help #"""
+Generate a `build.rs` to trigger recompilation when a new migration is added.
+
+Must be run in a Cargo project root.
+"""#
+        flag --source help="Path to folder containing migrations" {
+            long_help #"""
+Path to folder containing migrations.
+
+Defaults to `migrations/` if not specified, but a different default may be set by `sqlx.toml`.
+"""#
+            arg <SOURCE>
+        }
+        flag --config help="Override the path to the config file" {
+            long_help #"""
+Override the path to the config file.
+
+Defaults to `sqlx.toml` in the current directory, if it exists.
+
+Configuration file loading may be bypassed with `--config=/dev/null` on Linux, or `--config=NUL` on Windows.
+
+Config file loading is enabled by the `sqlx-toml` feature.
+"""#
+            arg <CONFIG>
+        }
+        flag --force help="Overwrite the build script if it already exists"
+    }
+}
+cmd completions help="Generate shell completions for the specified shell" {
+    arg <SHELL> {
+        choices bash elvish fish powershell zsh
+    }
+}
+

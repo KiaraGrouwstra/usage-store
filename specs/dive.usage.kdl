@@ -1,0 +1,32 @@
+// Made by `usage-spec cobra dive dive cmd rootCmd 'export GOPROXY=https://proxy.golang.org GOFLAGS=-mod=mod;'` from nixpkgs#dive 0.13.1.
+version "0.13.1"
+name dive
+bin dive
+about "Docker Image Visualizer & Explorer"
+long_about "This tool provides a way to discover and explore the contents of a docker image. Additionally the tool estimates\nthe amount of wasted space and identifies the offending files from the image."
+flag --config help="config file (default is $HOME/.dive.yaml, ~/.config/dive/*.yaml, or $XDG_CONFIG_HOME/dive.yaml)" global=#true {
+    arg <CONFIG>
+}
+flag "-i --ignore-errors" help="ignore image parsing errors and run the analysis anyway" global=#true
+flag --source help="The container engine to fetch the image from. Allowed values: docker, podman, docker-archive" global=#true default=docker {
+    arg <SOURCE>
+}
+flag --ci help="Skip the interactive TUI and validate against CI rules (same as env var CI=true)"
+flag --ci-config help="If CI=true in the environment, use the given yaml to drive validation rules." default=".dive-ci" {
+    arg <CI_CONFIG>
+}
+flag --highestUserWastedPercent help="(only valid with --ci given) highest allowable percentage of bytes wasted (as a ratio between 0-1), otherwise CI validation will fail." default="0.1" {
+    arg <HIGHESTUSERWASTEDPERCENT>
+}
+flag --highestWastedBytes help="(only valid with --ci given) highest allowable bytes wasted, otherwise CI validation will fail." default=disabled {
+    arg <HIGHESTWASTEDBYTES>
+}
+flag "-j --json" help="Skip the interactive TUI and write the layer analysis statistics to a given file." {
+    arg <JSON>
+}
+flag --lowestEfficiency help="(only valid with --ci given) lowest allowable image efficiency (as a ratio between 0-1), otherwise CI validation will fail." default="0.9" {
+    arg <LOWESTEFFICIENCY>
+}
+arg "[IMAGE]" required=#false
+cmd build help="Builds and analyzes a docker image from a Dockerfile (this is a thin wrapper for the `docker build` command)."
+cmd version help="print the version number and exit (also --version)"
